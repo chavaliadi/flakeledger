@@ -27,6 +27,8 @@ The unique index on runs makes re-uploading the same CI run safe.
 |---|---|---|
 | POST | /api/auth/register | none |
 | POST | /api/auth/login | none |
+| POST | /api/auth/logout | none |
+| GET | /api/auth/me | login |
 | GET, POST | /api/projects | login |
 | POST | /api/projects/:projectId/rotate-key | login |
 | POST | /api/ingest | project API key |
@@ -45,3 +47,5 @@ The unique index on runs makes re-uploading the same CI run safe.
 - A test can have only one active quarantine. DELETE sets releasedAt, so the
   history is kept.
 - Users can only access projects they own.
+- Login uses a signed JWT in an httpOnly, SameSite=Lax cookie, so page
+  scripts can't read it.
