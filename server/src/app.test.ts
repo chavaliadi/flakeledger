@@ -1,6 +1,6 @@
 import express from "express";
 import request from "supertest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createApp } from "./app.js";
 import { loadEnv } from "./config/env.js";
@@ -106,5 +106,54 @@ describe("app error handling", () => {
       error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred" },
     });
     expect(JSON.stringify(boomRes.body)).not.toContain("secret internal");
+  });
+
+  it("returns 413 PAYLOAD_TOO_LARGE for bodies over the size limit", async () => {
+    const app = createApp(TEST_CONFIG);
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "ada@example.com", password: "x".repeat(120 * 1024) });
+
+    expect(res.status).toBe(413);
+    expect(res.body).toEqual({
+      error: {
+        code: "PAYLOAD_TOO_LARGE",
+        message: "Request body is too large",
+      },
+    });
+  });
+
+  it("logs unexpected 500 errors without logging request bodies, cookies, or passwords", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const app = express();
+      app.use(express.json());
+      app.post("/api/boom", (_req, _res, next) => {
+        next(new Error("boom failure"));
+      });
+      app.use(errorHandler);
+
+      const res = await request(app)
+        .post("/api/boom")
+        .set("Cookie", "flakeledger_session=secret-cookie-value")
+        .send({ password: "super-secret-password" });
+
+      expect(res.status).toBe(500);
+      expect(res.body).toEqual({
+        error: {
+          code: "INTERNAL_ERROR",
+          message: "An unexpected error occurred",
+        },
+      });
+      expect(errorSpy).toHaveBeenCalledTimes(1);
+      const logged = errorSpy.mock.calls.flat().map(String).join(" ");
+      expect(logged).toContain("POST");
+      expect(logged).toContain("/api/boom");
+      expect(logged).toContain("boom failure");
+      expect(logged).not.toContain("super-secret-password");
+      expect(logged).not.toContain("secret-cookie-value");
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });

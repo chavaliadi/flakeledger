@@ -11,6 +11,14 @@ function isMalformedJsonError(err: unknown): boolean {
   return candidate.type === "entity.parse.failed" || candidate.status === 400;
 }
 
+function isPayloadTooLargeError(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) {
+    return false;
+  }
+  const candidate = err as { status?: unknown; type?: unknown };
+  return candidate.type === "entity.too.large" || candidate.status === 413;
+}
+
 function isDuplicateKeyError(err: unknown): boolean {
   return (
     typeof err === "object" &&
@@ -33,7 +41,7 @@ function collectZodFields(err: ZodError): Record<string, string> {
 
 export function errorHandler(
   err: unknown,
-  _req: Request,
+  req: Request,
   res: Response,
   _next: NextFunction,
 ): void {
@@ -66,6 +74,15 @@ export function errorHandler(
     return;
   }
 
+  if (isPayloadTooLargeError(err)) {
+    res
+      .status(413)
+      .json(
+        formatErrorBody("PAYLOAD_TOO_LARGE", "Request body is too large"),
+      );
+    return;
+  }
+
   if (isDuplicateKeyError(err)) {
     res
       .status(409)
@@ -86,6 +103,13 @@ export function errorHandler(
       .json(formatErrorBody("VALIDATION_ERROR", "Validation failed"));
     return;
   }
+
+  const detail =
+    err instanceof Error
+      ? (err.stack ?? `${err.name}: ${err.message}`)
+      : "Non-error value thrown";
+  // Log only method, path, and error detail — never headers, cookies, or request body.
+  console.error(`Unhandled error on ${req.method} ${req.path}: ${detail}`);
 
   res
     .status(500)
