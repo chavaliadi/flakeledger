@@ -1,4 +1,4 @@
-const DEFAULT_REDIRECT = '/'
+const DEFAULT_REDIRECT = '/projects'
 const AUTH_PATHS = new Set(['/login', '/register'])
 
 export function getSafeRedirectPath(candidate: unknown): string {

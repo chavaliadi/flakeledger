@@ -33,6 +33,12 @@ export function AppShell() {
           >
             {isLoading ? null : user ? (
               <>
+                <Link
+                  to="/projects"
+                  className="rounded px-1.5 py-1 font-medium text-slate-700 hover:text-accent"
+                >
+                  Projects
+                </Link>
                 <span className="hidden max-w-48 truncate text-slate-600 sm:inline">
                   {user.email}
                 </span>
