@@ -7,6 +7,7 @@ export interface AuthContextValue {
   user: User | null
   isLoading: boolean
   isLoggingOut: boolean
+  logoutError: string | null
   setSessionUser: (user: User) => void
   logout: () => Promise<void>
 }

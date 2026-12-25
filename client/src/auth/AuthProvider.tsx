@@ -14,6 +14,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const navigate = useNavigate()
   const location = useLocation()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [logoutError, setLogoutError] = useState<string | null>(null)
 
   const { data: user = null, isLoading } = useQuery({
     queryKey: AUTH_QUERY_KEY,
@@ -24,6 +25,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const setSessionUser = useCallback(
     (nextUser: User) => {
+      setLogoutError(null)
       queryClient.setQueryData(AUTH_QUERY_KEY, nextUser)
     },
     [queryClient],
@@ -31,19 +33,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = useCallback(async () => {
     setIsLoggingOut(true)
+    setLogoutError(null)
     try {
       await logoutRequest()
-    } finally {
-      // Clear cached data even if the server session had already expired.
       queryClient.clear()
       queryClient.setQueryData(AUTH_QUERY_KEY, null)
-      setIsLoggingOut(false)
       navigate('/login', { replace: true })
+    } catch {
+      setLogoutError('Could not log out. Please try again.')
+    } finally {
+      setIsLoggingOut(false)
     }
   }, [navigate, queryClient])
 
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      setLogoutError(null)
       queryClient.clear()
       queryClient.setQueryData(AUTH_QUERY_KEY, null)
       if (location.pathname !== '/login' && location.pathname !== '/register') {
@@ -58,7 +63,14 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   return (
     <AuthContext.Provider
-      value={{ user, isLoading, isLoggingOut, setSessionUser, logout }}
+      value={{
+        user,
+        isLoading,
+        isLoggingOut,
+        logoutError,
+        setSessionUser,
+        logout,
+      }}
     >
       {children}
     </AuthContext.Provider>

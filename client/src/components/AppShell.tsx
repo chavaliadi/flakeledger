@@ -2,7 +2,7 @@ import { Link, Outlet } from 'react-router'
 import { useAuth } from '../auth/authContext'
 
 export function AppShell() {
-  const { user, isLoading, isLoggingOut, logout } = useAuth()
+  const { user, isLoading, isLoggingOut, logoutError, logout } = useAuth()
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -71,6 +71,16 @@ export function AppShell() {
             )}
           </nav>
         </div>
+        {logoutError ? (
+          <div className="border-t border-red-200 bg-red-50">
+            <p
+              role="alert"
+              className="mx-auto max-w-3xl px-4 py-1.5 text-xs text-red-900 sm:px-6"
+            >
+              {logoutError}
+            </p>
+          </div>
+        ) : null}
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
