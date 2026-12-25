@@ -1,13 +1,16 @@
 import { Link, Outlet } from 'react-router'
+import { useAuth } from '../auth/authContext'
 
 export function AppShell() {
+  const { user, isLoading, isLoggingOut, logout } = useAuth()
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded text-sm font-semibold tracking-tight text-slate-900 hover:text-accent"
+            className="inline-flex shrink-0 items-center gap-2 rounded text-sm font-semibold tracking-tight text-slate-900 hover:text-accent"
           >
             <svg
               aria-hidden="true"
@@ -23,6 +26,44 @@ export function AppShell() {
             </svg>
             FlakeLedger
           </Link>
+
+          <nav
+            aria-label="Account"
+            className="flex items-center gap-3 text-sm"
+          >
+            {isLoading ? null : user ? (
+              <>
+                <span className="hidden max-w-48 truncate text-slate-600 sm:inline">
+                  {user.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    void logout()
+                  }}
+                  disabled={isLoggingOut}
+                  className="rounded border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isLoggingOut ? 'Logging out...' : 'Log out'}
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="rounded px-1.5 py-1 font-medium text-slate-700 hover:text-accent"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/register"
+                  className="rounded bg-accent px-2.5 py-1 text-xs font-medium text-white hover:bg-accent-hover"
+                >
+                  Register
+                </Link>
+              </>
+            )}
+          </nav>
         </div>
       </header>
 
