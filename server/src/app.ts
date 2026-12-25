@@ -1,11 +1,27 @@
+import cookieParser from "cookie-parser";
 import express, { type Express } from "express";
+import { createAuthRouter } from "./auth/authRoutes.js";
 import { errorHandler } from "./http/middleware/errorHandler.js";
 import { apiNotFoundHandler } from "./http/middleware/notFound.js";
 
-export function createApp(): Express {
+export interface AppConfig {
+  jwtSecret: string;
+  isProduction: boolean;
+}
+
+export function createApp(config: AppConfig): Express {
   const app = express();
 
   app.use(express.json({ limit: "100kb" }));
+  app.use(cookieParser());
+
+  app.use(
+    "/api/auth",
+    createAuthRouter({
+      jwtSecret: config.jwtSecret,
+      isProduction: config.isProduction,
+    }),
+  );
 
   app.use("/api", apiNotFoundHandler);
   app.use(errorHandler);

@@ -1,3 +1,4 @@
+import express from "express";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -5,7 +6,11 @@ import { createApp } from "./app.js";
 import { loadEnv } from "./config/env.js";
 import { errorHandler } from "./http/middleware/errorHandler.js";
 import { apiNotFoundHandler } from "./http/middleware/notFound.js";
-import express from "express";
+
+const TEST_CONFIG = {
+  jwtSecret: "test-secret-key-that-is-at-least-32-chars",
+  isProduction: false,
+};
 
 describe("loadEnv", () => {
   it("applies default NODE_ENV and PORT when given required variables", () => {
@@ -40,7 +45,7 @@ describe("loadEnv", () => {
 
 describe("app error handling", () => {
   it("returns the standard error shape for unknown /api routes", async () => {
-    const app = createApp();
+    const app = createApp(TEST_CONFIG);
     const res = await request(app).get("/api/does-not-exist");
 
     expect(res.status).toBe(404);
@@ -50,7 +55,7 @@ describe("app error handling", () => {
   });
 
   it("returns the standard error shape for malformed JSON", async () => {
-    const app = createApp();
+    const app = createApp(TEST_CONFIG);
     const res = await request(app)
       .post("/api/anything")
       .set("Content-Type", "application/json")

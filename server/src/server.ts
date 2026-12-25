@@ -6,7 +6,10 @@ async function start(): Promise<void> {
   const env = loadEnv();
   await connectDatabase(env.MONGODB_URI);
 
-  const app = createApp();
+  const app = createApp({
+    jwtSecret: env.JWT_SECRET,
+    isProduction: env.NODE_ENV === "production",
+  });
   app.listen(env.PORT);
 }
 
