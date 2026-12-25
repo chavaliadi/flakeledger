@@ -1,0 +1,105 @@
+import request from "supertest";
+import { describe, expect, it } from "vitest";
+import { z } from "zod";
+import { createApp } from "./app.js";
+import { loadEnv } from "./config/env.js";
+import { errorHandler } from "./http/middleware/errorHandler.js";
+import { apiNotFoundHandler } from "./http/middleware/notFound.js";
+import express from "express";
+
+describe("loadEnv", () => {
+  it("applies default NODE_ENV and PORT when given required variables", () => {
+    const env = loadEnv({
+      MONGODB_URI: "mongodb://127.0.0.1:27017/flakeledger",
+      JWT_SECRET: "a".repeat(32),
+    });
+
+    expect(env).toEqual({
+      NODE_ENV: "development",
+      PORT: 4000,
+      MONGODB_URI: "mongodb://127.0.0.1:27017/flakeledger",
+      JWT_SECRET: "a".repeat(32),
+    });
+  });
+
+  it("throws a clear error when JWT_SECRET is shorter than 32 characters", () => {
+    expect(() =>
+      loadEnv({
+        MONGODB_URI: "mongodb://127.0.0.1:27017/flakeledger",
+        JWT_SECRET: "too-short",
+      }),
+    ).toThrow(/JWT_SECRET/);
+  });
+
+  it("throws a clear error when MONGODB_URI is missing", () => {
+    expect(() => loadEnv({ JWT_SECRET: "a".repeat(32) })).toThrow(
+      /MONGODB_URI/,
+    );
+  });
+});
+
+describe("app error handling", () => {
+  it("returns the standard error shape for unknown /api routes", async () => {
+    const app = createApp();
+    const res = await request(app).get("/api/does-not-exist");
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({
+      error: { code: "NOT_FOUND", message: "Route not found" },
+    });
+  });
+
+  it("returns the standard error shape for malformed JSON", async () => {
+    const app = createApp();
+    const res = await request(app)
+      .post("/api/anything")
+      .set("Content-Type", "application/json")
+      .send("{bad json");
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({
+      error: {
+        code: "INVALID_JSON",
+        message: "Request body contains invalid JSON",
+      },
+    });
+  });
+
+  it("formats validation, duplicate key, and unexpected errors without leaking internals", async () => {
+    const app = express();
+    app.get("/api/zod", (_req, _res, next) => {
+      const schema = z.object({ name: z.string().min(1) });
+      try {
+        schema.parse({ name: "" });
+      } catch (err) {
+        next(err);
+      }
+    });
+    app.get("/api/dup", (_req, _res, next) => {
+      next({ code: 11000 });
+    });
+    app.get("/api/boom", (_req, _res, next) => {
+      next(new Error("secret internal stack detail"));
+    });
+    app.use("/api", apiNotFoundHandler);
+    app.use(errorHandler);
+
+    const zodRes = await request(app).get("/api/zod");
+    expect(zodRes.status).toBe(400);
+    expect(zodRes.body.error.code).toBe("VALIDATION_ERROR");
+    expect(zodRes.body.error.fields).toHaveProperty("name");
+
+    const dupRes = await request(app).get("/api/dup");
+    expect(dupRes.status).toBe(409);
+    expect(dupRes.body).toEqual({
+      error: { code: "DUPLICATE_KEY", message: "Resource already exists" },
+    });
+
+    const boomRes = await request(app).get("/api/boom");
+    expect(boomRes.status).toBe(500);
+    expect(boomRes.body).toEqual({
+      error: { code: "INTERNAL_ERROR", message: "An unexpected error occurred" },
+    });
+    expect(JSON.stringify(boomRes.body)).not.toContain("secret internal");
+  });
+});
