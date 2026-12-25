@@ -1,4 +1,4 @@
-import mongoose, { type InferSchemaType } from "mongoose";
+import mongoose from "mongoose";
 
 const projectSchema = new mongoose.Schema(
   {
@@ -24,7 +24,5 @@ const projectSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
-
-export type ProjectDocument = InferSchemaType<typeof projectSchema>;
 
 export const ProjectModel = mongoose.model("Project", projectSchema);
