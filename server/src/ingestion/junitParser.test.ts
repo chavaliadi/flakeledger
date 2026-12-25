@@ -1,0 +1,264 @@
+import { describe, expect, it } from "vitest";
+import { JUnitParseError, parseJUnitXml } from "./junitParser.js";
+
+describe("parseJUnitXml", () => {
+  it("parses passed, failed, error, and skipped tests under a testsuites root", () => {
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+      <testsuites>
+        <testsuite name="auth">
+          <testcase classname="auth.login" name="accepts valid password" time="0.125" />
+          <testcase classname="auth.login" name="rejects bad password" time="0.25">
+            <failure message="Expected 401">Actual 200</failure>
+          </testcase>
+          <testcase classname="auth.login" name="handles timeout" time="1.5">
+            <error message="Connection reset">ECONNRESET</error>
+          </testcase>
+          <testcase classname="auth.login" name="supports SSO" time="0">
+            <skipped message="SSO disabled" />
+          </testcase>
+        </testsuite>
+      </testsuites>
+    `;
+
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "auth.login",
+        name: "accepts valid password",
+        status: "passed",
+        durationMs: 125,
+        message: null,
+      },
+      {
+        suite: "auth.login",
+        name: "rejects bad password",
+        status: "failed",
+        durationMs: 250,
+        message: "Expected 401",
+      },
+      {
+        suite: "auth.login",
+        name: "handles timeout",
+        status: "failed",
+        durationMs: 1500,
+        message: "Connection reset",
+      },
+      {
+        suite: "auth.login",
+        name: "supports SSO",
+        status: "skipped",
+        durationMs: 0,
+        message: "SSO disabled",
+      },
+    ]);
+  });
+
+  it("supports a single testsuite root", () => {
+    const xml = `
+      <testsuite name="billing">
+        <testcase name="charges card" time="2" />
+      </testsuite>
+    `;
+
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "billing",
+        name: "charges card",
+        status: "passed",
+        durationMs: 2000,
+        message: null,
+      },
+    ]);
+  });
+
+  it("supports nested suites and uses the nearest suite name when classname is missing", () => {
+    const xml = `
+      <testsuites>
+        <testsuite name="outer">
+          <testcase name="at outer" />
+          <testsuite name="inner">
+            <testcase name="at inner" />
+            <testcase classname="explicit.class" name="with classname" />
+          </testsuite>
+          <testsuite>
+            <testcase name="inherits outer" />
+          </testsuite>
+        </testsuite>
+      </testsuites>
+    `;
+
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "outer",
+        name: "at outer",
+        status: "passed",
+        durationMs: 0,
+        message: null,
+      },
+      {
+        suite: "inner",
+        name: "at inner",
+        status: "passed",
+        durationMs: 0,
+        message: null,
+      },
+      {
+        suite: "explicit.class",
+        name: "with classname",
+        status: "passed",
+        durationMs: 0,
+        message: null,
+      },
+      {
+        suite: "outer",
+        name: "inherits outer",
+        status: "passed",
+        durationMs: 0,
+        message: null,
+      },
+    ]);
+  });
+
+  it("rounds durationMs from seconds and uses 0 when time is missing or invalid", () => {
+    const xml = `
+      <testsuite name="timing">
+        <testcase name="rounds up" time="1.2345" />
+        <testcase name="missing time" />
+        <testcase name="invalid text" time="not-a-number" />
+        <testcase name="negative time" time="-0.5" />
+      </testsuite>
+    `;
+
+    expect(parseJUnitXml(xml).map((result) => result.durationMs)).toEqual([
+      1235, 0, 0, 0,
+    ]);
+  });
+
+  it("prefers message attribute, falls back to tag text, and uses null otherwise", () => {
+    const xml = `
+      <testsuite name="messages">
+        <testcase name="from attribute">
+          <failure message="attr message">body text</failure>
+        </testcase>
+        <testcase name="from text">
+          <failure>expected &lt;200&gt; got 500</failure>
+        </testcase>
+        <testcase name="from error text">
+          <error>boom</error>
+        </testcase>
+        <testcase name="none on skipped">
+          <skipped />
+        </testcase>
+        <testcase name="none on passed" />
+      </testsuite>
+    `;
+
+    expect(parseJUnitXml(xml).map((result) => result.message)).toEqual([
+      "attr message",
+      "expected <200> got 500",
+      "boom",
+      null,
+      null,
+    ]);
+  });
+
+  it("treats an empty failure tag as failed with null message", () => {
+    const xml = `
+      <testsuite name="empty-failure">
+        <testcase name="crashes silently">
+          <failure />
+        </testcase>
+        <testcase name="errors silently">
+          <error />
+        </testcase>
+      </testsuite>
+    `;
+
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "empty-failure",
+        name: "crashes silently",
+        status: "failed",
+        durationMs: 0,
+        message: null,
+      },
+      {
+        suite: "empty-failure",
+        name: "errors silently",
+        status: "failed",
+        durationMs: 0,
+        message: null,
+      },
+    ]);
+  });
+
+  it("keeps both results when the same test appears twice in one report", () => {
+    const xml = `
+      <testsuite name="retries">
+        <testcase classname="checkout" name="submits order" time="0.4">
+          <failure message="first attempt failed" />
+        </testcase>
+        <testcase classname="checkout" name="submits order" time="0.3" />
+      </testsuite>
+    `;
+
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "checkout",
+        name: "submits order",
+        status: "failed",
+        durationMs: 400,
+        message: "first attempt failed",
+      },
+      {
+        suite: "checkout",
+        name: "submits order",
+        status: "passed",
+        durationMs: 300,
+        message: null,
+      },
+    ]);
+  });
+
+  it("throws JUnitParseError for invalid XML", () => {
+    expect(() => parseJUnitXml("")).toThrow(JUnitParseError);
+    expect(() => parseJUnitXml("<testsuite><testcase name='a'>")).toThrow(
+      JUnitParseError,
+    );
+  });
+
+  it("throws JUnitParseError for any DOCTYPE declaration", () => {
+    const xml = `
+      <!DOCTYPE testsuite [<!ENTITY xxe "boom">]>
+      <testsuite name="xxe">
+        <testcase name="bad" />
+      </testsuite>
+    `;
+
+    expect(() => parseJUnitXml(xml)).toThrow(JUnitParseError);
+    expect(() =>
+      parseJUnitXml(`<!doctype foo><testsuite><testcase name="a" /></testsuite>`),
+    ).toThrow(JUnitParseError);
+  });
+
+  it("throws JUnitParseError for an unexpected root element", () => {
+    expect(() => parseJUnitXml(`<report><item /></report>`)).toThrow(
+      JUnitParseError,
+    );
+  });
+
+  it("throws JUnitParseError when the report contains no test cases", () => {
+    expect(() => parseJUnitXml(`<testsuites />`)).toThrow(JUnitParseError);
+    expect(() => parseJUnitXml(`<testsuite name="empty" />`)).toThrow(
+      JUnitParseError,
+    );
+  });
+
+  it("throws JUnitParseError when a test case has no name", () => {
+    expect(() =>
+      parseJUnitXml(`<testsuite name="s"><testcase /></testsuite>`),
+    ).toThrow(JUnitParseError);
+    expect(() =>
+      parseJUnitXml(`<testsuite name="s"><testcase name="   " /></testsuite>`),
+    ).toThrow(JUnitParseError);
+  });
+});
