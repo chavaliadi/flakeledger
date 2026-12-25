@@ -10,7 +10,9 @@ async function start(): Promise<void> {
     jwtSecret: env.JWT_SECRET,
     isProduction: env.NODE_ENV === "production",
   });
-  app.listen(env.PORT);
+  app.listen(env.PORT, () => {
+    process.stdout.write(`FlakeLedger server listening on port ${env.PORT}\n`);
+  });
 }
 
 start().catch((error: unknown) => {
