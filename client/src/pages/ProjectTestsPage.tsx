@@ -58,10 +58,12 @@ export function ProjectTestsPage() {
   const [searchInput, setSearchInput] = useState(search)
   const [lastSyncedSearch, setLastSyncedSearch] = useState(search)
 
-  // Keep input aligned when user navigates with Back/Forward or clears filters.
+  // Keep input aligned on Back/Forward or Clear filters without overwriting active typing.
   if (lastSyncedSearch !== search) {
     setLastSyncedSearch(search)
-    setSearchInput(search)
+    if (searchInput.trim().slice(0, 100) !== search) {
+      setSearchInput(search)
+    }
   }
 
   // Debounce search typing before updating URL query parameters.
@@ -104,13 +106,27 @@ export function ProjectTestsPage() {
   })
 
   function updateParams(mutate: (next: URLSearchParams) => void) {
-    const next = new URLSearchParams(searchParams)
-    mutate(next)
-    setSearchParams(next)
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev)
+      mutate(next)
+      return next
+    })
+  }
+
+  function applyPendingSearch(next: URLSearchParams) {
+    const trimmed = searchInput.trim().slice(0, 100)
+    if (trimmed !== search) {
+      if (trimmed.length === 0) {
+        next.delete('search')
+      } else {
+        next.set('search', trimmed)
+      }
+    }
   }
 
   function handleToggleStatus(target: FlakinessStatus) {
     updateParams((next) => {
+      applyPendingSearch(next)
       if (status === target) {
         next.delete('status')
       } else {
@@ -122,6 +138,7 @@ export function ProjectTestsPage() {
 
   function handleDaysChange(nextDays: WindowDays) {
     updateParams((next) => {
+      applyPendingSearch(next)
       if (nextDays === 30) {
         next.delete('days')
       } else {
