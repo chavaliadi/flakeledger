@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { type InferSchemaType } from "mongoose";
 
 const resultSchema = new mongoose.Schema({
   projectId: {
@@ -17,7 +17,10 @@ const resultSchema = new mongoose.Schema({
   },
   suite: {
     type: String,
-    required: true,
+    // Allow empty string for JUnit reports without classname or suite name, but reject missing values.
+    required: function (this: { suite?: unknown }): boolean {
+      return typeof this.suite !== "string";
+    },
   },
   name: {
     type: String,
@@ -54,4 +57,8 @@ resultSchema.index({ projectId: 1, testId: 1, ranAt: -1 });
 resultSchema.index({ projectId: 1, ranAt: 1 });
 resultSchema.index({ runId: 1 });
 
-export const ResultModel = mongoose.model("Result", resultSchema);
+type ResultAttrs = Omit<InferSchemaType<typeof resultSchema>, "suite"> & {
+  suite: string;
+};
+
+export const ResultModel = mongoose.model<ResultAttrs>("Result", resultSchema);

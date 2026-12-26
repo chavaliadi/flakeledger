@@ -18,6 +18,7 @@ import { QuarantinePanel } from '../components/quarantine/QuarantinePanel'
 import { ResultTimeline } from '../components/tests/ResultTimeline'
 import { TestHistoryList } from '../components/tests/TestHistoryList'
 import { TestPairsTable } from '../components/tests/TestPairsTable'
+import { formatSuite } from '../lib/format'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 const VALID_DAYS: readonly WindowDays[] = [7, 30, 90]
@@ -151,7 +152,9 @@ export function TestDetailPage() {
             <h2 className="break-words font-mono text-base font-semibold text-slate-900">
               {test.name}
             </h2>
-            <p className="break-words text-xs text-slate-500">{test.suite}</p>
+            <p className="break-words text-xs text-slate-500">
+              {formatSuite(test.suite)}
+            </p>
             <p className="text-sm text-slate-700">
               {buildReasonSentence(test, days)}
             </p>

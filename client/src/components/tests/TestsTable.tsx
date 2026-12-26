@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { RankedTestSummary, WindowDays } from '../../api/tests'
+import { formatSuite } from '../../lib/format'
 import { RelativeTime } from '../RelativeTime'
 import { StatusBadge } from '../StatusBadge'
 
@@ -72,7 +73,7 @@ export function TestsTable({ projectId, days, tests }: TestsTableProps) {
                       {test.name}
                     </Link>
                     <p className="mt-0.5 break-words text-xs text-slate-500">
-                      {test.suite}
+                      {formatSuite(test.suite)}
                     </p>
                   </td>
                   <td className="px-4 py-3 text-xs">
@@ -121,7 +122,7 @@ export function TestsTable({ projectId, days, tests }: TestsTableProps) {
                   {test.name}
                 </Link>
                 <p className="mt-0.5 break-words text-xs text-slate-500">
-                  {test.suite}
+                  {formatSuite(test.suite)}
                 </p>
               </div>
 

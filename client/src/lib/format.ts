@@ -71,3 +71,7 @@ export function formatDuration(durationMs: number): string {
   }
   return `${(durationMs / 1000).toFixed(durationMs < 10_000 ? 2 : 1)}s`
 }
+
+export function formatSuite(suite: string): string {
+  return suite.length > 0 ? suite : 'No suite'
+}

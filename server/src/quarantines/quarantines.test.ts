@@ -280,4 +280,88 @@ describe("project quarantine routes", () => {
       ],
     });
   });
+
+  it("accepts tests without a suite name through upload, list, detail, quarantine, and release", async () => {
+    const { agent, projectId, apiKey } = await createUserAndProject(
+      "ada@example.com",
+      "Shop",
+    );
+    const expectedTestId = computeTestId("", "adds item");
+
+    const upload = await uploadRun(
+      apiKey,
+      "no-suite-1",
+      `<testsuite><testcase name="adds item"/></testsuite>`,
+    );
+    expect(upload.body.run.totals).toEqual({
+      total: 1,
+      passed: 1,
+      failed: 0,
+      skipped: 0,
+    });
+
+    const listRes = await agent.get(`/api/projects/${projectId}/tests?days=30`);
+    expect(listRes.status).toBe(200);
+    expect(listRes.body.tests).toHaveLength(1);
+    expect(listRes.body.tests[0]).toMatchObject({
+      testId: expectedTestId,
+      suite: "",
+      name: "adds item",
+    });
+
+    const detailRes = await agent.get(
+      `/api/projects/${projectId}/tests/${expectedTestId}?days=30`,
+    );
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.test).toMatchObject({
+      testId: expectedTestId,
+      suite: "",
+      name: "adds item",
+    });
+
+    const quarantined = await agent
+      .post(`/api/projects/${projectId}/quarantines`)
+      .send({
+        testId: expectedTestId,
+        owner: "Ada",
+        reason: "No suite test flake",
+      });
+    expect(quarantined.status).toBe(201);
+    expect(quarantined.body.quarantine).toMatchObject({
+      testId: expectedTestId,
+      suite: "",
+      name: "adds item",
+      releasedAt: null,
+    });
+
+    const released = await agent.delete(
+      `/api/projects/${projectId}/quarantines/${quarantined.body.quarantine.id}`,
+    );
+    expect(released.status).toBe(200);
+    expect(released.body.quarantine.releasedAt).toBeTypeOf("string");
+
+    // Missing (undefined) suite must still be rejected by both models.
+    await expect(
+      new ResultModel({
+        projectId,
+        runId: upload.body.run.id,
+        testId: expectedTestId,
+        name: "missing suite",
+        commitSha: SHA_1,
+        environment: "linux",
+        status: "passed",
+        durationMs: 0,
+        ranAt: new Date(),
+      }).validate(),
+    ).rejects.toThrow();
+    await expect(
+      new QuarantineModel({
+        projectId,
+        testId: expectedTestId,
+        name: "missing suite",
+        owner: "Ada",
+        reason: "Testing validation",
+      }).validate(),
+    ).rejects.toThrow();
+  });
 });

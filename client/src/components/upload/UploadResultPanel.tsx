@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { FailedTestRef, IngestResponse } from '../../api/ingest'
+import { formatSuite } from '../../lib/format'
 
 interface FailureListProps {
   projectId: string
@@ -32,7 +33,9 @@ function FailureList({
             >
               {item.name}
             </Link>
-            <p className="break-words text-slate-500">{item.suite}</p>
+            <p className="break-words text-slate-500">
+              {formatSuite(item.suite)}
+            </p>
           </li>
         ))}
       </ul>

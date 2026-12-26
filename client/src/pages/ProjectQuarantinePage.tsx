@@ -11,6 +11,7 @@ import {
 import { RelativeTime } from '../components/RelativeTime'
 import { useCurrentProject } from '../components/projects/projectContext'
 import { ReleaseQuarantineButton } from '../components/quarantine/ReleaseQuarantineButton'
+import { formatSuite } from '../lib/format'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 export function ProjectQuarantinePage() {
@@ -123,7 +124,9 @@ export function ProjectQuarantinePage() {
                         </span>
                       )}
                     </div>
-                    <p className="break-words text-slate-500">{item.suite}</p>
+                    <p className="break-words text-slate-500">
+                      {formatSuite(item.suite)}
+                    </p>
                     <p className="break-words text-slate-800">{item.reason}</p>
                   </div>
 

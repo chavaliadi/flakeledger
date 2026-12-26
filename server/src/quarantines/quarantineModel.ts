@@ -1,4 +1,4 @@
-import mongoose from "mongoose";
+import mongoose, { type InferSchemaType } from "mongoose";
 
 const quarantineSchema = new mongoose.Schema({
   projectId: {
@@ -12,7 +12,10 @@ const quarantineSchema = new mongoose.Schema({
   },
   suite: {
     type: String,
-    required: true,
+    // Allow empty string for JUnit reports without classname or suite name, but reject missing values.
+    required: function (this: { suite?: unknown }): boolean {
+      return typeof this.suite !== "string";
+    },
   },
   name: {
     type: String,
@@ -49,4 +52,14 @@ quarantineSchema.index(
 );
 quarantineSchema.index({ projectId: 1, createdAt: -1 });
 
-export const QuarantineModel = mongoose.model("Quarantine", quarantineSchema);
+type QuarantineAttrs = Omit<
+  InferSchemaType<typeof quarantineSchema>,
+  "suite"
+> & {
+  suite: string;
+};
+
+export const QuarantineModel = mongoose.model<QuarantineAttrs>(
+  "Quarantine",
+  quarantineSchema,
+);
