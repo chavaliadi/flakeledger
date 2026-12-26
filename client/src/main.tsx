@@ -14,6 +14,7 @@ import { ProjectRunsPage } from './pages/ProjectRunsPage'
 import { ProjectTestsPage } from './pages/ProjectTestsPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { RegisterPage } from './pages/RegisterPage'
+import { TestDetailPage } from './pages/TestDetailPage'
 
 const queryClient = new QueryClient()
 
@@ -39,6 +40,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <ProjectTestsPage /> },
               { path: 'runs', element: <ProjectRunsPage /> },
+              { path: 'tests/:testId', element: <TestDetailPage /> },
             ],
           },
         ],
