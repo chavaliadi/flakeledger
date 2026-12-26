@@ -61,7 +61,7 @@ interface ParsedResultWithId extends JUnitTestResult {
   truncatedMessage: string | null;
 }
 
-function toPublicRun(run: {
+export function toPublicRun(run: {
   _id: mongoose.Types.ObjectId;
   projectId: mongoose.Types.ObjectId;
   externalId: string;

@@ -3,6 +3,7 @@ import {
   createRequireAuth,
   getAuthenticatedUserId,
 } from "../auth/requireAuth.js";
+import { createRunRouter } from "../runs/runRoutes.js";
 import { createProjectSchema } from "./projectSchemas.js";
 import {
   createProject,
@@ -47,6 +48,8 @@ export function createProjectRouter(config: ProjectRouterConfig): Router {
     const result = await rotateProjectApiKey(ownerId, projectId);
     res.status(200).json(result);
   });
+
+  router.use("/:projectId/runs", createRunRouter());
 
   return router;
 }
