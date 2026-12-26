@@ -29,6 +29,22 @@ function toPublicProject(project: {
   };
 }
 
+export async function getOwnedProject(
+  ownerId: string,
+  projectId: string,
+): Promise<PublicProject> {
+  if (!mongoose.isValidObjectId(projectId)) {
+    throw new AppError(400, "INVALID_ID", "Invalid project id");
+  }
+
+  const project = await ProjectModel.findOne({ _id: projectId, ownerId });
+  if (!project) {
+    throw new AppError(404, "NOT_FOUND", "Project not found");
+  }
+
+  return toPublicProject(project);
+}
+
 export async function listProjectsForOwner(
   ownerId: string,
 ): Promise<PublicProject[]> {

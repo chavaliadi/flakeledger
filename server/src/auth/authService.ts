@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
+import { isDuplicateKeyError } from "../config/db.js";
 import { AppError } from "../http/errors.js";
 import type { LoginInput, RegisterInput } from "./authSchemas.js";
 import { UserModel } from "./userModel.js";
@@ -26,15 +27,6 @@ function toPublicUser(user: {
     name: user.name,
     email: user.email,
   };
-}
-
-function isDuplicateKeyError(err: unknown): boolean {
-  return (
-    typeof err === "object" &&
-    err !== null &&
-    "code" in err &&
-    err.code === 11000
-  );
 }
 
 export async function registerUser(input: RegisterInput): Promise<PublicUser> {

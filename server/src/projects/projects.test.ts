@@ -127,8 +127,36 @@ describe("project routes", () => {
     expect(invalidIdRes.body.error.code).toBe("INVALID_ID");
   });
 
+  it("returns a single owned project without its key or hash", async () => {
+    const ada = await registerAndGetAgent("Ada", "ada@example.com");
+    const grace = await registerAndGetAgent("Grace", "grace@example.com");
+
+    const created = await ada.post("/api/projects").send({ name: "Core API" });
+    const projectId = String(created.body.project.id);
+
+    const ownRes = await ada.get(`/api/projects/${projectId}`);
+    expect(ownRes.status).toBe(200);
+    expect(ownRes.body.project).toMatchObject({
+      id: projectId,
+      name: "Core API",
+    });
+    expect(ownRes.body.project).not.toHaveProperty("apiKey");
+    expect(ownRes.body.project).not.toHaveProperty("apiKeyHash");
+
+    const otherRes = await grace.get(`/api/projects/${projectId}`);
+    expect(otherRes.status).toBe(404);
+    expect(otherRes.body.error.code).toBe("NOT_FOUND");
+
+    const invalidRes = await ada.get("/api/projects/not-an-id");
+    expect(invalidRes.status).toBe(400);
+    expect(invalidRes.body.error.code).toBe("INVALID_ID");
+  });
+
   it("requires authentication for all project routes", async () => {
     const listRes = await request(app).get("/api/projects");
+    const getRes = await request(app).get(
+      "/api/projects/507f1f77bcf86cd799439011",
+    );
     const createRes = await request(app)
       .post("/api/projects")
       .send({ name: "Unauthenticated" });
@@ -137,6 +165,7 @@ describe("project routes", () => {
     );
 
     expect(listRes.status).toBe(401);
+    expect(getRes.status).toBe(401);
     expect(createRes.status).toBe(401);
     expect(rotateRes.status).toBe(401);
   });

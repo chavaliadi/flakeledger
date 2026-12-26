@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import mongoose from "mongoose";
 import { ZodError } from "zod";
+import { isDuplicateKeyError } from "../../config/db.js";
 import { AppError, formatErrorBody } from "../errors.js";
 
 function isMalformedJsonError(err: unknown): boolean {
@@ -17,15 +18,6 @@ function isPayloadTooLargeError(err: unknown): boolean {
   }
   const candidate = err as { status?: unknown; type?: unknown };
   return candidate.type === "entity.too.large" || candidate.status === 413;
-}
-
-function isDuplicateKeyError(err: unknown): boolean {
-  return (
-    typeof err === "object" &&
-    err !== null &&
-    "code" in err &&
-    err.code === 11000
-  );
 }
 
 function collectZodFields(err: ZodError): Record<string, string> {

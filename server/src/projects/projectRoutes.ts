@@ -6,6 +6,7 @@ import {
 import { createProjectSchema } from "./projectSchemas.js";
 import {
   createProject,
+  getOwnedProject,
   listProjectsForOwner,
   rotateProjectApiKey,
 } from "./projectService.js";
@@ -31,6 +32,13 @@ export function createProjectRouter(config: ProjectRouterConfig): Router {
     const input = createProjectSchema.parse(req.body);
     const result = await createProject(ownerId, input.name);
     res.status(201).json(result);
+  });
+
+  router.get("/:projectId", async (req, res) => {
+    const ownerId = getAuthenticatedUserId(req);
+    const projectId = String(req.params.projectId ?? "");
+    const project = await getOwnedProject(ownerId, projectId);
+    res.status(200).json({ project });
   });
 
   router.post("/:projectId/rotate-key", async (req, res) => {
