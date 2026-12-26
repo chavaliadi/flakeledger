@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { isDuplicateKeyError } from "../config/db.js";
 import { AppError } from "../http/errors.js";
+import { QuarantineModel } from "../quarantines/quarantineModel.js";
 import {
   type JUnitTestResult,
   JUnitParseError,
@@ -166,6 +167,35 @@ function parseReport(xml: string): ParsedResultWithId[] {
   }));
 }
 
+async function partitionFailuresByQuarantine(
+  projectId: string,
+  failures: readonly FailedTestRef[],
+): Promise<IngestFailures> {
+  if (failures.length === 0) {
+    return { blocking: [], quarantined: [] };
+  }
+
+  const active = await QuarantineModel.find({
+    projectId,
+    releasedAt: null,
+    testId: { $in: failures.map((item) => item.testId) },
+  }).select("testId");
+
+  const quarantinedIds = new Set(active.map((doc) => doc.testId));
+  const blocking: FailedTestRef[] = [];
+  const quarantined: FailedTestRef[] = [];
+
+  for (const failure of failures) {
+    if (quarantinedIds.has(failure.testId)) {
+      quarantined.push(failure);
+    } else {
+      blocking.push(failure);
+    }
+  }
+
+  return { blocking, quarantined };
+}
+
 async function buildDuplicateResponse(
   projectId: string,
   externalId: string,
@@ -180,13 +210,15 @@ async function buildDuplicateResponse(
     .sort({ _id: 1 })
     .select("testId suite name status");
 
+  const failures = await partitionFailuresByQuarantine(
+    projectId,
+    findLastAttemptFailures(savedResults),
+  );
+
   return {
     run: toPublicRun(existing),
     duplicate: true,
-    failures: {
-      blocking: findLastAttemptFailures(savedResults),
-      quarantined: [],
-    },
+    failures,
   };
 }
 
@@ -261,12 +293,14 @@ export async function ingestReport(input: IngestInput): Promise<IngestResponse> 
     throw new Error("Transaction completed without creating a run");
   }
 
+  const failures = await partitionFailuresByQuarantine(
+    input.projectId,
+    findLastAttemptFailures(parsed),
+  );
+
   return {
     run: createdRun,
     duplicate: false,
-    failures: {
-      blocking: findLastAttemptFailures(parsed),
-      quarantined: [],
-    },
+    failures,
   };
 }

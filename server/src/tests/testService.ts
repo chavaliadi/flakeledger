@@ -7,6 +7,7 @@ import { AppError } from "../http/errors.js";
 import { ResultModel } from "../ingestion/resultModel.js";
 import { RunModel } from "../ingestion/runModel.js";
 import { getOwnedProject } from "../projects/projectService.js";
+import { QuarantineModel } from "../quarantines/quarantineModel.js";
 import type { WindowDays } from "./testSchemas.js";
 
 export const TESTS_PAGE_SIZE = 25;
@@ -269,7 +270,25 @@ export async function listTestsForProject(
   await getOwnedProject(options.ownerId, options.projectId);
 
   const windowStart = getWindowStart(options.days);
-  const rows = await aggregateTestPairs(options.projectId, windowStart);
+  const [rows, activeQuarantines] = await Promise.all([
+    aggregateTestPairs(options.projectId, windowStart),
+    QuarantineModel.find({
+      projectId: options.projectId,
+      releasedAt: null,
+    }).select("testId owner reason createdAt"),
+  ]);
+
+  const quarantineByTestId = new Map<string, TestQuarantineSummary>(
+    activeQuarantines.map((q) => [
+      q.testId,
+      {
+        id: q._id.toString(),
+        owner: q.owner,
+        reason: q.reason,
+        createdAt: q.createdAt.toISOString(),
+      },
+    ]),
+  );
 
   const pairsByTestId = new Map<string, AggregatedPairRow[]>();
   for (const row of rows) {
@@ -283,7 +302,9 @@ export async function listTestsForProject(
 
   const allTests: RankedTestSummary[] = [];
   for (const [testId, pairs] of pairsByTestId.entries()) {
-    allTests.push(buildTestSummary(testId, pairs, null));
+    allTests.push(
+      buildTestSummary(testId, pairs, quarantineByTestId.get(testId) ?? null),
+    );
   }
 
   const summary = computeSummaryCounts(allTests);
@@ -334,9 +355,24 @@ export async function getTestDetail(
   }
 
   const windowStart = getWindowStart(days);
-  const rawPairs = await aggregateTestPairs(projectId, windowStart, testId);
+  const [rawPairs, activeQuarantine] = await Promise.all([
+    aggregateTestPairs(projectId, windowStart, testId),
+    QuarantineModel.findOne({
+      projectId,
+      testId,
+      releasedAt: null,
+    }).select("owner reason createdAt"),
+  ]);
   const orderedPairs = sortPairsNewestFirst(rawPairs);
-  const summary = buildTestSummary(testId, orderedPairs, null);
+  const quarantineSummary: TestQuarantineSummary | null = activeQuarantine
+    ? {
+        id: activeQuarantine._id.toString(),
+        owner: activeQuarantine.owner,
+        reason: activeQuarantine.reason,
+        createdAt: activeQuarantine.createdAt.toISOString(),
+      }
+    : null;
+  const summary = buildTestSummary(testId, orderedPairs, quarantineSummary);
 
   if (orderedPairs.length === 0) {
     summary.suite = latestKnown.suite;
