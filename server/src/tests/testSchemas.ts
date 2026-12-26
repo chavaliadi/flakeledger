@@ -19,6 +19,14 @@ const statusFilterSchema = z.enum([
   "confirmed",
 ]);
 
+export const testDetailQuerySchema = z.object({
+  days: daysQuerySchema.optional(),
+});
+
+export const testIdParamSchema = z
+  .string()
+  .regex(/^[0-9a-f]{24}$/, "Invalid test id");
+
 export const listTestsQuerySchema = z.object({
   days: daysQuerySchema.optional(),
   status: z

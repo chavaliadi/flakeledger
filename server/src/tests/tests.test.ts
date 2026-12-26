@@ -304,4 +304,136 @@ describe("project flaky tests route", () => {
     );
     expect(badSearch.status).toBe(400);
   });
+
+  it("returns test history, handles invalid/unknown/out-of-window testIds, and matches the list view", async () => {
+    const { agent, projectId, apiKey } = await createUserAndProject(
+      "ada@example.com",
+      "Shop",
+    );
+    const flakyId = computeTestId("checkout", "submit");
+    const staleId = computeTestId("legacy", "old-test");
+
+    await uploadRun(apiKey, {
+      externalId: "h-old",
+      commitSha: SHA_1,
+      environment: "linux",
+      ranAt: daysAgoIso(45),
+      xml: `<testsuite name="legacy"><testcase classname="legacy" name="old-test" /></testsuite>`,
+    });
+    await uploadRun(apiKey, {
+      externalId: "h-1",
+      commitSha: SHA_1,
+      environment: "linux",
+      ranAt: daysAgoIso(2),
+      xml: `<testsuite name="checkout">
+        <testcase classname="checkout" name="submit" time="0.2"><failure message="timeout" /></testcase>
+        <testcase classname="checkout" name="submit" time="0.1" />
+      </testsuite>`,
+    });
+    await uploadRun(apiKey, {
+      externalId: "h-2",
+      commitSha: SHA_2,
+      environment: "linux",
+      ranAt: daysAgoIso(1),
+      xml: `<testsuite name="checkout">
+        <testcase classname="checkout" name="submit" time="0.3" />
+      </testsuite>`,
+    });
+
+    // Invalid testId format -> 400.
+    const invalidRes = await agent.get(
+      `/api/projects/${projectId}/tests/not-a-valid-id`,
+    );
+    expect(invalidRes.status).toBe(400);
+    expect(invalidRes.body.error.code).toBe("INVALID_TEST_ID");
+
+    // Unknown testId -> 404.
+    const unknownRes = await agent.get(
+      `/api/projects/${projectId}/tests/${"f".repeat(24)}`,
+    );
+    expect(unknownRes.status).toBe(404);
+
+    // Known test with no results inside 30-day window -> insufficient-data with empty lists.
+    const staleRes = await agent.get(
+      `/api/projects/${projectId}/tests/${staleId}?days=30`,
+    );
+    expect(staleRes.status).toBe(200);
+    expect(staleRes.body.test).toMatchObject({
+      testId: staleId,
+      suite: "legacy",
+      name: "old-test",
+      status: "insufficient-data",
+      score: 0,
+      comparablePairs: 0,
+      conflictingPairs: 0,
+    });
+    expect(staleRes.body.pairs).toEqual([]);
+    expect(staleRes.body.history).toEqual([]);
+
+    // Active test: detail matches list status and score, pairs newest first, retries in stable order.
+    const listRes = await agent.get(`/api/projects/${projectId}/tests?days=30`);
+    const listItem = listRes.body.tests.find(
+      (item: { testId: string }) => item.testId === flakyId,
+    );
+    const detailRes = await agent.get(
+      `/api/projects/${projectId}/tests/${flakyId}?days=30`,
+    );
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.days).toBe(30);
+    expect(detailRes.body.test.status).toBe(listItem.status);
+    expect(detailRes.body.test.score).toBe(listItem.score);
+    expect(detailRes.body.pairs).toHaveLength(2);
+    expect(detailRes.body.pairs[0]).toMatchObject({
+      commitSha: SHA_2,
+      environment: "linux",
+      passed: 1,
+      failed: 0,
+      isConflicting: false,
+    });
+    expect(detailRes.body.pairs[1]).toMatchObject({
+      commitSha: SHA_1,
+      environment: "linux",
+      passed: 1,
+      failed: 1,
+      isConflicting: true,
+    });
+    expect(detailRes.body.history).toHaveLength(3);
+    expect(detailRes.body.history[0]).toMatchObject({
+      externalId: "h-2",
+      status: "passed",
+    });
+    expect(detailRes.body.history[1]).toMatchObject({
+      externalId: "h-1",
+      status: "passed",
+    });
+    expect(detailRes.body.history[2]).toMatchObject({
+      externalId: "h-1",
+      status: "failed",
+      message: "timeout",
+    });
+  });
+
+  it("limits test history to the latest 100 results", async () => {
+    const { agent, projectId, apiKey } = await createUserAndProject(
+      "ada@example.com",
+      "Shop",
+    );
+    const cases = Array.from(
+      { length: 105 },
+      () => `<testcase classname="bulk" name="many" time="0.01" />`,
+    ).join("");
+    await uploadRun(apiKey, {
+      externalId: "bulk-1",
+      commitSha: SHA_1,
+      environment: "linux",
+      ranAt: daysAgoIso(1),
+      xml: `<testsuite name="bulk">${cases}</testsuite>`,
+    });
+
+    const detailRes = await agent.get(
+      `/api/projects/${projectId}/tests/${computeTestId("bulk", "many")}?days=30`,
+    );
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body.history).toHaveLength(100);
+  });
 });
