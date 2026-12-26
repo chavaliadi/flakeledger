@@ -44,7 +44,10 @@ export function ProjectUploadPage() {
     onError: (err) => {
       setResult(null)
       if (err instanceof ApiError) {
-        if (err.fields) {
+        if (err.code === 'API_KEY_PROJECT_MISMATCH') {
+          setFieldErrors({ apiKey: err.message })
+          setFormError(null)
+        } else if (err.fields) {
           setFieldErrors(err.fields)
           setFormError(null)
         } else {
@@ -81,6 +84,7 @@ export function ProjectUploadPage() {
 
     const xml = await selectedFile.text()
     uploadMutation.mutate({
+      projectId: project.id,
       xml,
       apiKey: apiKey.trim(),
       externalId,

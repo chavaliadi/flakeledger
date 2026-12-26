@@ -48,6 +48,17 @@ export function createIngestRouter(): Router {
       const projectId = getIngestProjectId(req);
       const query = ingestQuerySchema.parse(req.query);
 
+      if (
+        query.projectId !== undefined &&
+        query.projectId.toLowerCase() !== projectId.toLowerCase()
+      ) {
+        throw new AppError(
+          403,
+          "API_KEY_PROJECT_MISMATCH",
+          "This API key belongs to a different project",
+        );
+      }
+
       if (typeof req.body !== "string") {
         throw new AppError(
           400,

@@ -59,3 +59,6 @@ The unique index on runs makes re-uploading the same CI run safe.
 - A failure blocks CI only if the test's last attempt in that run failed and
   the test isn't quarantined.
 - Flake status is calculated when read, not stored, so it can't go stale.
+- Uploads may include projectId. When sent, it must match the API key's
+  project or the server rejects it with 403 without revealing which project
+  the key belongs to.

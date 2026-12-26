@@ -17,6 +17,7 @@ export interface IngestResponse {
 }
 
 export interface UploadReportPayload {
+  projectId: string
   xml: string
   apiKey: string
   externalId: string
@@ -28,6 +29,7 @@ export async function uploadReportRequest(
   payload: UploadReportPayload,
 ): Promise<IngestResponse> {
   const params = new URLSearchParams({
+    projectId: payload.projectId,
     externalId: payload.externalId,
     commitSha: payload.commitSha,
     environment: payload.environment,

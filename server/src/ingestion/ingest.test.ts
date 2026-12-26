@@ -461,4 +461,82 @@ describe("ingest routes", () => {
       errorSpy.mockRestore();
     }
   });
+
+  it("checks optional projectId against the API key without leaking the key's project", async () => {
+    const shop = await createProjectWithKey("ada@example.com", "Shop");
+    const other = await createProjectWithKey("grace@example.com", "Other");
+
+    // Matching projectId succeeds.
+    const matching = await request(app)
+      .post("/api/ingest")
+      .query({
+        projectId: shop.projectId,
+        externalId: "pid-match",
+        commitSha: SHA_A_LOWER,
+        environment: "linux",
+      })
+      .set("Authorization", `Bearer ${shop.apiKey}`)
+      .set("Content-Type", "application/xml")
+      .send(SAMPLE_XML);
+    expect(matching.status).toBe(201);
+    expect(matching.body.run.projectId).toBe(shop.projectId);
+
+    // Non-matching projectId returns 403, leaks nothing, and saves nothing in either project.
+    const mismatch = await request(app)
+      .post("/api/ingest")
+      .query({
+        projectId: other.projectId,
+        externalId: "pid-mismatch",
+        commitSha: SHA_A_LOWER,
+        environment: "linux",
+      })
+      .set("Authorization", `Bearer ${shop.apiKey}`)
+      .set("Content-Type", "application/xml")
+      .send(SAMPLE_XML);
+    expect(mismatch.status).toBe(403);
+    expect(mismatch.body).toEqual({
+      error: {
+        code: "API_KEY_PROJECT_MISMATCH",
+        message: "This API key belongs to a different project",
+      },
+    });
+    expect(JSON.stringify(mismatch.body)).not.toContain(shop.projectId);
+    expect(await RunModel.countDocuments({ externalId: "pid-mismatch" })).toBe(
+      0,
+    );
+    expect(await RunModel.countDocuments({ projectId: other.projectId })).toBe(
+      0,
+    );
+    expect(await RunModel.countDocuments({ projectId: shop.projectId })).toBe(1);
+
+    // Badly formatted projectId returns 400.
+    const malformed = await request(app)
+      .post("/api/ingest")
+      .query({
+        projectId: "not-a-valid-id",
+        externalId: "pid-bad",
+        commitSha: SHA_A_LOWER,
+        environment: "linux",
+      })
+      .set("Authorization", `Bearer ${shop.apiKey}`)
+      .set("Content-Type", "application/xml")
+      .send(SAMPLE_XML);
+    expect(malformed.status).toBe(400);
+    expect(malformed.body.error.code).toBe("VALIDATION_ERROR");
+    expect(malformed.body.error.fields).toHaveProperty("projectId");
+
+    // Missing projectId continues to work as before.
+    const missing = await request(app)
+      .post("/api/ingest")
+      .query({
+        externalId: "pid-missing",
+        commitSha: SHA_A_LOWER,
+        environment: "linux",
+      })
+      .set("Authorization", `Bearer ${shop.apiKey}`)
+      .set("Content-Type", "application/xml")
+      .send(SAMPLE_XML);
+    expect(missing.status).toBe(201);
+    expect(missing.body.run.projectId).toBe(shop.projectId);
+  });
 });
