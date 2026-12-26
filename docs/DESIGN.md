@@ -30,6 +30,7 @@ The unique index on runs makes re-uploading the same CI run safe.
 | POST | /api/auth/logout | none |
 | GET | /api/auth/me | login |
 | GET, POST | /api/projects | login |
+| GET | /api/projects/:projectId | login |
 | POST | /api/projects/:projectId/rotate-key | login |
 | POST | /api/ingest | project API key |
 | GET | /api/projects/:projectId/runs | login |
@@ -49,3 +50,12 @@ The unique index on runs makes re-uploading the same CI run safe.
 - Users can only access projects they own.
 - Login uses a signed JWT in an httpOnly, SameSite=Lax cookie, so page
   scripts can't read it.
+- Only results from the last 7, 30 or 90 days count. The default is 30, so a
+  fixed test stops being reported as flaky.
+- commitSha must be the full 40 characters, so one commit can't appear under
+  two names.
+- A run and its results are saved in one MongoDB transaction, so a failed
+  upload never leaves half a run. This needs a replica set; Atlas is one.
+- A failure blocks CI only if the test's last attempt in that run failed and
+  the test isn't quarantined.
+- Flake status is calculated when read, not stored, so it can't go stale.
