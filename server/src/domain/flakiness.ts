@@ -34,6 +34,12 @@ function resolveStatus(
   return "confirmed";
 }
 
+export function isPairConflicting(
+  pair: Pick<FlakinessPair, "passed" | "failed">,
+): boolean {
+  return pair.passed + pair.failed >= 2 && pair.passed > 0 && pair.failed > 0;
+}
+
 export function assessFlakiness(
   pairs: readonly FlakinessPair[],
 ): FlakinessAssessment {
@@ -48,7 +54,7 @@ export function assessFlakiness(
 
     comparablePairs += 1;
 
-    if (pair.passed > 0 && pair.failed > 0) {
+    if (isPairConflicting(pair)) {
       conflictingPairs += 1;
     }
   }

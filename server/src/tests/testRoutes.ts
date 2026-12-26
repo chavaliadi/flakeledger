@@ -6,7 +6,8 @@ import {
   testDetailQuerySchema,
   testIdParamSchema,
 } from "./testSchemas.js";
-import { getTestDetail, listTestsForProject } from "./testService.js";
+import { getTestDetail } from "./testDetailService.js";
+import { listTestsForProject } from "./testListService.js";
 
 export function createTestRouter(): Router {
   const router = Router({ mergeParams: true });

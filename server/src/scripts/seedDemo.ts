@@ -11,7 +11,7 @@ import { ProjectModel } from "../projects/projectModel.js";
 import { createProject } from "../projects/projectService.js";
 import { QuarantineModel } from "../quarantines/quarantineModel.js";
 import { createQuarantine } from "../quarantines/quarantineService.js";
-import { listTestsForProject } from "../tests/testService.js";
+import { listTestsForProject } from "../tests/testListService.js";
 
 const DEMO_NAME = "Demo User";
 const DEMO_EMAIL = "demo@flakeledger.local";

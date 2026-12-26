@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { positivePageSchema } from "../runs/runSchemas.js";
 
-export const VALID_DAYS = [7, 30, 90] as const;
+const VALID_DAYS = [7, 30, 90] as const;
 export type WindowDays = (typeof VALID_DAYS)[number];
 
 export const daysQuerySchema = z
