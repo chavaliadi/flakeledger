@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
 import {
   type Project,
@@ -42,9 +43,12 @@ export function ProjectListItem({ project, onRotated }: ProjectListItemProps) {
     <li className="space-y-3 px-4 py-3.5">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-slate-900">
+          <Link
+            to={`/projects/${encodeURIComponent(project.id)}`}
+            className="block truncate rounded text-sm font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
+          >
             {project.name}
-          </p>
+          </Link>
           <p className="text-xs text-slate-500">
             Created <RelativeTime isoDate={project.createdAt} />
           </p>

@@ -16,9 +16,24 @@ export interface ProjectWithApiKeyResponse {
   apiKey: string
 }
 
+interface ProjectResponse {
+  project: Project
+}
+
 export async function fetchProjects(signal?: AbortSignal): Promise<Project[]> {
   const data = await apiFetch<ProjectsListResponse>('/api/projects', { signal })
   return data.projects
+}
+
+export async function fetchProject(
+  projectId: string,
+  signal?: AbortSignal,
+): Promise<Project> {
+  const data = await apiFetch<ProjectResponse>(
+    `/api/projects/${encodeURIComponent(projectId)}`,
+    { signal },
+  )
+  return data.project
 }
 
 export async function createProjectRequest(

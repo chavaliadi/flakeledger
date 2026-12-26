@@ -7,7 +7,7 @@ export function AppShell() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
             to="/"
             className="inline-flex shrink-0 items-center gap-2 rounded text-sm font-semibold tracking-tight text-slate-900 hover:text-accent"
@@ -75,7 +75,7 @@ export function AppShell() {
           <div className="border-t border-red-200 bg-red-50">
             <p
               role="alert"
-              className="mx-auto max-w-3xl px-4 py-1.5 text-xs text-red-900 sm:px-6"
+              className="mx-auto max-w-5xl px-4 py-1.5 text-xs text-red-900 sm:px-6"
             >
               {logoutError}
             </p>
@@ -83,7 +83,7 @@ export function AppShell() {
         ) : null}
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
         <Outlet />
       </main>
     </div>

@@ -5,10 +5,12 @@ import { createBrowserRouter, RouterProvider } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
 import { AppShell } from './components/AppShell'
 import { ProtectedRoute } from './components/ProtectedRoute'
+import { ProjectLayout } from './components/projects/ProjectLayout'
 import './index.css'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ProjectRunsPage } from './pages/ProjectRunsPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { RegisterPage } from './pages/RegisterPage'
 
@@ -28,7 +30,16 @@ const router = createBrowserRouter([
       { path: 'register', element: <RegisterPage /> },
       {
         element: <ProtectedRoute />,
-        children: [{ path: 'projects', element: <ProjectsPage /> }],
+        children: [
+          { path: 'projects', element: <ProjectsPage /> },
+          {
+            path: 'projects/:projectId',
+            element: <ProjectLayout />,
+            children: [
+              { path: 'runs', element: <ProjectRunsPage /> },
+            ],
+          },
+        ],
       },
       { path: '*', element: <NotFoundPage /> },
     ],
