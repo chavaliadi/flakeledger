@@ -14,6 +14,7 @@ import {
 } from '../components/QueryStates'
 import { StatusBadge } from '../components/StatusBadge'
 import { useCurrentProject } from '../components/projects/projectContext'
+import { QuarantinePanel } from '../components/quarantine/QuarantinePanel'
 import { ResultTimeline } from '../components/tests/ResultTimeline'
 import { TestHistoryList } from '../components/tests/TestHistoryList'
 import { TestPairsTable } from '../components/tests/TestPairsTable'
@@ -179,6 +180,12 @@ export function TestDetailPage() {
           </div>
         </div>
       </div>
+
+      <QuarantinePanel
+        projectId={project.id}
+        testId={test.testId}
+        quarantine={test.quarantine}
+      />
 
       {history.length === 0 ? (
         <EmptyState

@@ -10,6 +10,7 @@ import './index.css'
 import { HomePage } from './pages/HomePage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
+import { ProjectQuarantinePage } from './pages/ProjectQuarantinePage'
 import { ProjectRunsPage } from './pages/ProjectRunsPage'
 import { ProjectTestsPage } from './pages/ProjectTestsPage'
 import { ProjectsPage } from './pages/ProjectsPage'
@@ -40,6 +41,7 @@ const router = createBrowserRouter([
             children: [
               { index: true, element: <ProjectTestsPage /> },
               { path: 'runs', element: <ProjectRunsPage /> },
+              { path: 'quarantine', element: <ProjectQuarantinePage /> },
               { path: 'tests/:testId', element: <TestDetailPage /> },
             ],
           },
