@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import mongoose from "mongoose";
 import { registerUser } from "../auth/authService.js";
 import { UserModel } from "../auth/userModel.js";
@@ -32,22 +33,15 @@ interface RunSpec {
   commitSha: string;
   environment: string;
   daysAgo: number;
-  hoursOffset: number;
+  minutesOffset: number;
   cases: CaseSpec[];
 }
 
-const COMMITS = [
-  "1111111111111111111111111111111111111111",
-  "2222222222222222222222222222222222222222",
-  "3333333333333333333333333333333333333333",
-  "4444444444444444444444444444444444444444",
-  "5555555555555555555555555555555555555555",
-  "6666666666666666666666666666666666666666",
-  "7777777777777777777777777777777777777777",
-  "8888888888888888888888888888888888888888",
-  "9999999999999999999999999999999999999999",
-  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-] as const;
+const COMMITS = Array.from({ length: 10 }, (_, index) =>
+  createHash("sha1")
+    .update(`flakeledger-demo-commit-${index + 1}`, "utf8")
+    .digest("hex"),
+);
 
 function escapeXml(value: string): string {
   return value
@@ -81,7 +75,10 @@ function buildDeterministicRuns(): RunSpec[] {
   const runs: RunSpec[] = [];
 
   for (let commitIdx = 0; commitIdx < COMMITS.length; commitIdx += 1) {
-    const commitSha = COMMITS[commitIdx] ?? COMMITS[0];
+    const commitSha = COMMITS[commitIdx];
+    if (!commitSha) {
+      continue;
+    }
     const envs: Array<"linux" | "macos"> = ["linux", "macos"];
 
     for (let envIdx = 0; envIdx < envs.length; envIdx += 1) {
@@ -89,7 +86,9 @@ function buildDeterministicRuns(): RunSpec[] {
       for (let attempt = 0; attempt < 2; attempt += 1) {
         const runNumber = commitIdx * 4 + envIdx * 2 + attempt + 1;
         const daysAgo = 25 - commitIdx * 2.4;
-        const hoursOffset = envIdx * 2 + attempt;
+        const minutesOffset = envIdx * 2 + attempt;
+        const isPaymentRetryRun =
+          commitIdx === 9 && environment === "linux" && attempt === 1;
 
         const cases: CaseSpec[] = [
           {
@@ -158,23 +157,27 @@ function buildDeterministicRuns(): RunSpec[] {
                 : undefined,
           },
           // Confirmed flake #1 (also quarantined): conflicts on 3 linux pairs.
-          {
-            suite: "checkout.payment",
-            name: "retries card charge after gateway timeout",
-            status:
-              environment === "linux" &&
-              (commitIdx === 2 || commitIdx === 5 || commitIdx === 9) &&
-              attempt === 0
-                ? "failed"
-                : "passed",
-            timeSeconds: 0.85,
-            message:
-              environment === "linux" &&
-              (commitIdx === 2 || commitIdx === 5 || commitIdx === 9) &&
-              attempt === 0
-                ? "Gateway mock timed out after 800ms"
-                : undefined,
-          },
+          // Replaced by an explicit fail-then-pass retry pair on the retry run below.
+          ...(isPaymentRetryRun
+            ? []
+            : [
+                {
+                  suite: "checkout.payment",
+                  name: "retries card charge after gateway timeout",
+                  status: (environment === "linux" &&
+                  (commitIdx === 2 || commitIdx === 5 || commitIdx === 9) &&
+                  attempt === 0
+                    ? "failed"
+                    : "passed") as "passed" | "failed",
+                  timeSeconds: 0.85,
+                  message:
+                    environment === "linux" &&
+                    (commitIdx === 2 || commitIdx === 5 || commitIdx === 9) &&
+                    attempt === 0
+                      ? "Gateway mock timed out after 800ms"
+                      : undefined,
+                },
+              ]),
           // Confirmed flake #2: conflicts on 2 macos pairs.
           {
             suite: "checkout.cart",
@@ -223,8 +226,8 @@ function buildDeterministicRuns(): RunSpec[] {
           },
         ];
 
-        // Include an in-report retry (fail then pass) on one run.
-        if (commitIdx === 9 && environment === "linux" && attempt === 1) {
+        // Include an in-report retry (exactly 2 attempts: fail then pass) on one run.
+        if (isPaymentRetryRun) {
           cases.push({
             suite: "checkout.payment",
             name: "retries card charge after gateway timeout",
@@ -255,7 +258,7 @@ function buildDeterministicRuns(): RunSpec[] {
           commitSha,
           environment,
           daysAgo,
-          hoursOffset,
+          minutesOffset,
           cases,
         });
       }
@@ -314,7 +317,9 @@ async function main(): Promise<void> {
 
     for (const run of runs) {
       const ranAt = new Date(
-        anchorMs - Math.round(run.daysAgo * MS_PER_DAY) + run.hoursOffset * 60 * 1000,
+        anchorMs -
+          Math.round(run.daysAgo * MS_PER_DAY) +
+          run.minutesOffset * 60 * 1000,
       );
       await ingestReport({
         projectId: project.id,
