@@ -263,12 +263,12 @@ export function ProjectTestsPage() {
       ) : data.tests.length === 0 ? (
         <EmptyState
           message={
-            hasActiveFilters
+            hasActiveFilters && data.totalItems === 0
               ? 'No tests match the current filters.'
               : 'No tests on this page.'
           }
           action={
-            hasActiveFilters ? (
+            hasActiveFilters && data.totalItems === 0 ? (
               <button
                 type="button"
                 onClick={handleClearFilters}

@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { Link, NavLink, Outlet, useParams } from 'react-router'
+import { Link, NavLink, Outlet, useMatch, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
 import { fetchProject } from '../../api/projects'
 import { queryKeys } from '../../api/queryKeys'
@@ -14,6 +14,12 @@ function tabClassName({ isActive }: { isActive: boolean }): string {
 
 export function ProjectLayout() {
   const { projectId = '' } = useParams()
+  const isTestsIndex = useMatch({ path: '/projects/:projectId', end: true })
+  const isTestDetail = useMatch({
+    path: '/projects/:projectId/tests/:testId',
+    end: true,
+  })
+  const isTestsActive = Boolean(isTestsIndex) || Boolean(isTestDetail)
 
   const projectQuery = useQuery({
     queryKey: queryKeys.projects.detail(projectId),
@@ -104,9 +110,13 @@ export function ProjectLayout() {
           aria-label="Project sections"
           className="-mb-px flex gap-5 overflow-x-auto border-b border-slate-200"
         >
-          <NavLink to={basePath} end className={tabClassName}>
+          <Link
+            to={basePath}
+            aria-current={isTestsActive ? 'page' : undefined}
+            className={tabClassName({ isActive: isTestsActive })}
+          >
             Tests
-          </NavLink>
+          </Link>
           <NavLink to={`${basePath}/runs`} className={tabClassName}>
             Runs
           </NavLink>

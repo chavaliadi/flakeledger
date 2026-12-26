@@ -13,12 +13,12 @@ const STATUS_ENTRIES: readonly StatusEntry[] = [
   {
     status: 'confirmed',
     description:
-      'Passed and failed on the same commit and environment at least twice.',
+      'Passed and failed on the same code in at least two commit + environment pairs.',
   },
   {
     status: 'suspected',
     description:
-      'Passed and failed on the same commit and environment once so far.',
+      'Passed and failed on the same code in one commit + environment pair so far.',
   },
   {
     status: 'consistent',

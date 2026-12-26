@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { type FormEvent, useRef, useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { ApiError } from '../api/client'
 import { type IngestResponse, uploadReportRequest } from '../api/ingest'
 import { queryKeys } from '../api/queryKeys'
@@ -15,7 +15,6 @@ export function ProjectUploadPage() {
   useDocumentTitle(`Upload - ${project.name}`)
 
   const queryClient = useQueryClient()
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [apiKey, setApiKey] = useState('')
@@ -138,7 +137,6 @@ export function ProjectUploadPage() {
                 JUnit XML file
               </label>
               <input
-                ref={fileInputRef}
                 id="upload-file"
                 type="file"
                 accept=".xml,application/xml,text/xml"
