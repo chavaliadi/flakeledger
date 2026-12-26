@@ -1,6 +1,14 @@
 const DEFAULT_REDIRECT = '/projects'
 const AUTH_PATHS = new Set(['/login', '/register'])
 
+export function readRedirectFromState(state: unknown): string {
+  const from =
+    typeof state === 'object' && state !== null && 'from' in state
+      ? (state as { from?: unknown }).from
+      : undefined
+  return getSafeRedirectPath(from)
+}
+
 export function getSafeRedirectPath(candidate: unknown): string {
   if (typeof candidate !== 'string' || candidate.length === 0) {
     return DEFAULT_REDIRECT

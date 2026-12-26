@@ -1,8 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { User } from '../api/auth'
 
-export const AUTH_QUERY_KEY = ['auth', 'me'] as const
-
 export interface AuthContextValue {
   user: User | null
   isLoading: boolean

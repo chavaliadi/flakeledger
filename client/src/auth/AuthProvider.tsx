@@ -3,7 +3,8 @@ import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { fetchCurrentUser, logoutRequest, type User } from '../api/auth'
 import { setUnauthorizedHandler } from '../api/client'
-import { AUTH_QUERY_KEY, AuthContext } from './authContext'
+import { queryKeys } from '../api/queryKeys'
+import { AuthContext } from './authContext'
 
 interface AuthProviderProps {
   children: ReactNode
@@ -17,7 +18,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [logoutError, setLogoutError] = useState<string | null>(null)
 
   const { data: user = null, isLoading } = useQuery({
-    queryKey: AUTH_QUERY_KEY,
+    queryKey: queryKeys.auth.me,
     queryFn: ({ signal }) => fetchCurrentUser(signal),
     retry: false,
     staleTime: 60_000,
@@ -26,7 +27,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const setSessionUser = useCallback(
     (nextUser: User) => {
       setLogoutError(null)
-      queryClient.setQueryData(AUTH_QUERY_KEY, nextUser)
+      queryClient.setQueryData(queryKeys.auth.me, nextUser)
     },
     [queryClient],
   )
@@ -37,7 +38,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       await logoutRequest()
       queryClient.clear()
-      queryClient.setQueryData(AUTH_QUERY_KEY, null)
+      queryClient.setQueryData(queryKeys.auth.me, null)
       navigate('/login', { replace: true })
     } catch {
       setLogoutError('Could not log out. Please try again.')
@@ -50,7 +51,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUnauthorizedHandler(() => {
       setLogoutError(null)
       queryClient.clear()
-      queryClient.setQueryData(AUTH_QUERY_KEY, null)
+      queryClient.setQueryData(queryKeys.auth.me, null)
       if (location.pathname !== '/login' && location.pathname !== '/register') {
         const from = `${location.pathname}${location.search}${location.hash}`
         navigate('/login', { replace: true, state: { from } })

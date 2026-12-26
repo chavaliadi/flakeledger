@@ -1,4 +1,7 @@
+import { Link } from 'react-router'
+import { useAuth } from '../auth/authContext'
 import { StatusBadge } from '../components/StatusBadge'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 import type { FlakinessStatus } from '../types/flakiness'
 
 interface StatusEntry {
@@ -8,29 +11,34 @@ interface StatusEntry {
 
 const STATUS_ENTRIES: readonly StatusEntry[] = [
   {
-    status: 'insufficient-data',
+    status: 'confirmed',
     description:
-      'No comparable pairs yet. A pair needs 2 or more pass/fail results.',
-  },
-  {
-    status: 'consistent',
-    description: '0 conflicting pairs across all comparable pairs.',
+      'Passed and failed on the same commit and environment at least twice.',
   },
   {
     status: 'suspected',
-    description: '1 conflicting pair with at least one pass and one failure.',
+    description:
+      'Passed and failed on the same commit and environment once so far.',
   },
   {
-    status: 'confirmed',
+    status: 'consistent',
     description:
-      '2 or more conflicting pairs with at least one pass and one failure.',
+      'Always gave the same result whenever run more than once on the same commit and environment.',
+  },
+  {
+    status: 'insufficient-data',
+    description:
+      'Has not run at least twice on any single commit and environment yet.',
   },
 ]
 
 export function HomePage() {
+  useDocumentTitle('')
+  const { user, isLoading } = useAuth()
+
   return (
     <div className="space-y-6">
-      <section aria-labelledby="about-heading" className="space-y-2">
+      <section aria-labelledby="about-heading" className="space-y-3">
         <h1
           id="about-heading"
           className="text-xl font-semibold tracking-tight text-slate-900"
@@ -38,9 +46,29 @@ export function HomePage() {
           Flaky test detection
         </h1>
         <p className="max-w-2xl text-sm leading-6 text-slate-700">
-          A flaky test passes and fails on the same code. Teams re-run CI, lose
-          trust in the suite, and miss real regressions.
+          A flaky test passes and fails on the same code. Upload JUnit reports
+          from CI to spot unstable tests, review their history, and quarantine
+          them so known flakes stop blocking merges.
         </p>
+        {isLoading ? null : (
+          <p className="pt-1">
+            {user ? (
+              <Link
+                to="/projects"
+                className="inline-flex rounded bg-accent px-3.5 py-2 text-sm font-medium text-white hover:bg-accent-hover"
+              >
+                Go to projects
+              </Link>
+            ) : (
+              <Link
+                to="/register"
+                className="inline-flex rounded bg-accent px-3.5 py-2 text-sm font-medium text-white hover:bg-accent-hover"
+              >
+                Create an account
+              </Link>
+            )}
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="statuses-heading" className="space-y-3">
@@ -57,46 +85,15 @@ export function HomePage() {
               key={status}
               className="flex flex-col gap-1.5 px-4 py-3 sm:flex-row sm:items-center sm:gap-4"
             >
-              <dt className="flex shrink-0 items-center gap-2 sm:w-40">
+              <dt className="flex shrink-0 items-center sm:w-40">
                 <StatusBadge status={status} />
               </dt>
               <dd className="min-w-0 flex-1 text-sm text-slate-700">
-                <code className="mr-2 font-mono text-xs text-slate-500">
-                  {status}
-                </code>
-                <span>{description}</span>
+                {description}
               </dd>
             </div>
           ))}
         </dl>
-      </section>
-
-      <section aria-labelledby="flake-rule-heading" className="space-y-3">
-        <h2
-          id="flake-rule-heading"
-          className="text-sm font-semibold text-slate-900"
-        >
-          Flake rule
-        </h2>
-
-        <ul className="list-disc space-y-1.5 rounded-md border border-slate-200 bg-white py-3 pl-8 pr-4 text-sm leading-6 text-slate-700">
-          <li>
-            A pair is one commit + one environment. It is comparable after 2 or
-            more pass/fail results. A retry inside one report counts as its own
-            result.
-          </li>
-          <li>
-            A pair conflicts when it has at least one pass and one failure.
-          </li>
-          <li>Suspected: 1 conflicting pair. Confirmed: 2 or more.</li>
-          <li>
-            Score ={' '}
-            <code className="font-mono text-xs text-slate-900">
-              conflicting pairs / comparable pairs
-            </code>
-            . Skipped tests are ignored.
-          </li>
-        </ul>
       </section>
     </div>
   )

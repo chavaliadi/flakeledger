@@ -6,18 +6,7 @@ import {
   type ProjectWithApiKeyResponse,
   rotateProjectKeyRequest,
 } from '../../api/projects'
-
-function formatCreatedDate(isoDate: string): string {
-  const date = new Date(isoDate)
-  if (Number.isNaN(date.getTime())) {
-    return ''
-  }
-  return new Intl.DateTimeFormat(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(date)
-}
+import { RelativeTime } from '../RelativeTime'
 
 interface ProjectListItemProps {
   project: Project
@@ -47,7 +36,6 @@ export function ProjectListItem({ project, onRotated }: ProjectListItemProps) {
     },
   })
 
-  const createdLabel = formatCreatedDate(project.createdAt)
   const isRotating = rotateMutation.isPending
 
   return (
@@ -57,9 +45,9 @@ export function ProjectListItem({ project, onRotated }: ProjectListItemProps) {
           <p className="truncate text-sm font-medium text-slate-900">
             {project.name}
           </p>
-          {createdLabel ? (
-            <p className="text-xs text-slate-500">Created {createdLabel}</p>
-          ) : null}
+          <p className="text-xs text-slate-500">
+            Created <RelativeTime isoDate={project.createdAt} />
+          </p>
         </div>
 
         {isConfirming ? null : (

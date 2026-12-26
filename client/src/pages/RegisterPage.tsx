@@ -4,17 +4,11 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { registerRequest } from '../api/auth'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/authContext'
-import { getSafeRedirectPath } from '../auth/safeRedirect'
-
-function readRedirectFromState(state: unknown): string {
-  const from =
-    typeof state === 'object' && state !== null && 'from' in state
-      ? (state as { from?: unknown }).from
-      : undefined
-  return getSafeRedirectPath(from)
-}
+import { readRedirectFromState } from '../auth/safeRedirect'
+import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 export function RegisterPage() {
+  useDocumentTitle('Register')
   const { user, isLoading, setSessionUser } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
