@@ -3,6 +3,7 @@ import express, { type Express } from "express";
 import { createAuthRouter } from "./auth/authRoutes.js";
 import { errorHandler } from "./http/middleware/errorHandler.js";
 import { apiNotFoundHandler } from "./http/middleware/notFound.js";
+import { createIngestRouter } from "./ingestion/ingestRoutes.js";
 import { createProjectRouter } from "./projects/projectRoutes.js";
 
 export interface AppConfig {
@@ -13,6 +14,8 @@ export interface AppConfig {
 export function createApp(config: AppConfig): Express {
   const app = express();
 
+  // Mount ingest before express.json() so API key auth runs before any body parsing.
+  app.use("/api/ingest", createIngestRouter());
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
 
