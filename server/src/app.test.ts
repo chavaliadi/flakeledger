@@ -3,6 +3,7 @@ import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createApp } from "./app.js";
+import { SESSION_COOKIE_NAME, signSessionToken } from "./auth/authToken.js";
 import { loadEnv } from "./config/env.js";
 import { errorHandler } from "./http/middleware/errorHandler.js";
 import { apiNotFoundHandler } from "./http/middleware/notFound.js";
@@ -152,6 +153,94 @@ describe("app error handling", () => {
       expect(logged).toContain("boom failure");
       expect(logged).not.toContain("super-secret-password");
       expect(logged).not.toContain("secret-cookie-value");
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("returns 415 for invalid charset and unknown Content-Encoding without logging unhandled errors", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const app = createApp(TEST_CONFIG);
+
+      const badCharset = await request(app)
+        .post("/api/auth/login")
+        .set("Content-Type", "application/json; charset=foo")
+        .send("{}");
+      expect(badCharset.status).toBe(415);
+      expect(badCharset.body).toEqual({
+        error: {
+          code: "UNSUPPORTED_MEDIA_TYPE",
+          message: "Unsupported media type or encoding",
+        },
+      });
+
+      const badEncoding = await request(app)
+        .post("/api/auth/login")
+        .set("Content-Type", "application/json")
+        .set("Content-Encoding", "unknown-encoding")
+        .send("{}");
+      expect(badEncoding.status).toBe(415);
+      expect(badEncoding.body).toEqual({
+        error: {
+          code: "UNSUPPORTED_MEDIA_TYPE",
+          message: "Unsupported media type or encoding",
+        },
+      });
+
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("returns 400 BAD_REQUEST for malformed percent-encoded URL parameters without logging unhandled errors", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const app = createApp(TEST_CONFIG);
+      const token = signSessionToken(
+        "507f1f77bcf86cd799439011",
+        TEST_CONFIG.jwtSecret,
+      );
+
+      const res = await request(app)
+        .get("/api/projects/%E0%A4%A")
+        .set("Cookie", `${SESSION_COOKIE_NAME}=${token}`);
+
+      expect(res.status).toBe(400);
+      expect(res.body).toEqual({
+        error: {
+          code: "BAD_REQUEST",
+          message: "Malformed request",
+        },
+      });
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("does not trust status properties on non-framework errors", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const app = express();
+      app.get("/api/fake-400", (_req, _res, next) => {
+        const err = Object.assign(new Error("internal upstream error"), {
+          status: 400,
+        });
+        next(err);
+      });
+      app.use(errorHandler);
+
+      const res = await request(app).get("/api/fake-400");
+      expect(res.status).toBe(500);
+      expect(res.body).toEqual({
+        error: {
+          code: "INTERNAL_ERROR",
+          message: "An unexpected error occurred",
+        },
+      });
+      expect(errorSpy).toHaveBeenCalledTimes(1);
     } finally {
       errorSpy.mockRestore();
     }

@@ -4,20 +4,32 @@ import { ZodError } from "zod";
 import { isDuplicateKeyError } from "../../config/db.js";
 import { AppError, formatErrorBody } from "../errors.js";
 
-function isMalformedJsonError(err: unknown): boolean {
-  if (!(err instanceof SyntaxError)) {
-    return false;
-  }
-  const candidate = err as SyntaxError & { status?: unknown; type?: unknown };
-  return candidate.type === "entity.parse.failed" || candidate.status === 400;
-}
+const UNSUPPORTED_MEDIA_TYPES = new Set([
+  "charset.unsupported",
+  "encoding.unsupported",
+]);
 
-function isPayloadTooLargeError(err: unknown): boolean {
+const OTHER_BODY_PARSER_TYPES = new Set([
+  "request.aborted",
+  "request.size.invalid",
+  "stream.encoding.set",
+  "parameters.too.many",
+  "entity.verify.failed",
+  "stream.not.readable",
+]);
+
+function readErrorMeta(err: unknown): {
+  type: string | null;
+  status: number | null;
+} {
   if (typeof err !== "object" || err === null) {
-    return false;
+    return { type: null, status: null };
   }
-  const candidate = err as { status?: unknown; type?: unknown };
-  return candidate.type === "entity.too.large" || candidate.status === 413;
+  const candidate = err as { type?: unknown; status?: unknown };
+  return {
+    type: typeof candidate.type === "string" ? candidate.type : null,
+    status: typeof candidate.status === "number" ? candidate.status : null,
+  };
 }
 
 function collectZodFields(err: ZodError): Record<string, string> {
@@ -57,7 +69,9 @@ export function errorHandler(
     return;
   }
 
-  if (isMalformedJsonError(err)) {
+  const { type, status } = readErrorMeta(err);
+
+  if (err instanceof SyntaxError && type === "entity.parse.failed") {
     res
       .status(400)
       .json(
@@ -66,12 +80,44 @@ export function errorHandler(
     return;
   }
 
-  if (isPayloadTooLargeError(err)) {
+  if (type === "entity.too.large") {
     res
       .status(413)
       .json(
         formatErrorBody("PAYLOAD_TOO_LARGE", "Request body is too large"),
       );
+    return;
+  }
+
+  if (type !== null && UNSUPPORTED_MEDIA_TYPES.has(type)) {
+    res
+      .status(415)
+      .json(
+        formatErrorBody(
+          "UNSUPPORTED_MEDIA_TYPE",
+          "Unsupported media type or encoding",
+        ),
+      );
+    return;
+  }
+
+  if (
+    type !== null &&
+    OTHER_BODY_PARSER_TYPES.has(type) &&
+    status !== null &&
+    status >= 400 &&
+    status < 500
+  ) {
+    res
+      .status(status)
+      .json(formatErrorBody("BAD_REQUEST", "Malformed request"));
+    return;
+  }
+
+  if (err instanceof URIError && status === 400) {
+    res
+      .status(400)
+      .json(formatErrorBody("BAD_REQUEST", "Malformed request"));
     return;
   }
 
