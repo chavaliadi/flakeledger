@@ -4,6 +4,7 @@ import {
   getAuthenticatedUserId,
 } from "../auth/requireAuth.js";
 import { createRunRouter } from "../runs/runRoutes.js";
+import { createTestRouter } from "../tests/testRoutes.js";
 import { createProjectSchema } from "./projectSchemas.js";
 import {
   createProject,
@@ -50,6 +51,7 @@ export function createProjectRouter(config: ProjectRouterConfig): Router {
   });
 
   router.use("/:projectId/runs", createRunRouter());
+  router.use("/:projectId/tests", createTestRouter());
 
   return router;
 }
