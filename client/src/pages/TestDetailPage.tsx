@@ -185,6 +185,7 @@ export function TestDetailPage() {
       </div>
 
       <QuarantinePanel
+        key={test.testId}
         projectId={project.id}
         testId={test.testId}
         quarantine={test.quarantine}

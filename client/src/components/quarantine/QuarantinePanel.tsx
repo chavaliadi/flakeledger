@@ -23,6 +23,7 @@ export function QuarantinePanel({
   const [reason, setReason] = useState('')
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
+  const [conflictNotice, setConflictNotice] = useState<string | null>(null)
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -32,6 +33,7 @@ export function QuarantinePanel({
       setReason('')
       setFieldErrors({})
       setFormError(null)
+      setConflictNotice(null)
       void queryClient.invalidateQueries({
         queryKey: queryKeys.tests.allForProject(projectId),
       })
@@ -46,9 +48,8 @@ export function QuarantinePanel({
         }
         if (err.status === 409) {
           setFieldErrors({})
-          setFormError(
-            'This test is already quarantined. Data has been refreshed.',
-          )
+          setFormError(null)
+          setConflictNotice('Someone else already quarantined this test.')
           void queryClient.invalidateQueries({
             queryKey: queryKeys.tests.allForProject(projectId),
           })
@@ -75,6 +76,7 @@ export function QuarantinePanel({
     event.preventDefault()
     setFieldErrors({})
     setFormError(null)
+    setConflictNotice(null)
     createMutation.mutate()
   }
 
@@ -95,6 +97,15 @@ export function QuarantinePanel({
           does not block CI.
         </p>
       </div>
+
+      {conflictNotice ? (
+        <p
+          role="alert"
+          className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+        >
+          {conflictNotice}
+        </p>
+      ) : null}
 
       {quarantine ? (
         <div className="space-y-3 rounded border border-slate-200 bg-slate-50 p-3 text-sm">
@@ -120,6 +131,11 @@ export function QuarantinePanel({
           <ReleaseQuarantineButton
             projectId={projectId}
             quarantineId={quarantine.id}
+            onReleased={() => {
+              setConflictNotice(null)
+              setFormError(null)
+              setFieldErrors({})
+            }}
           />
         </div>
       ) : (
