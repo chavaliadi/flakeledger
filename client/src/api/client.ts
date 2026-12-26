@@ -38,6 +38,9 @@ export function setUnauthorizedHandler(
 export interface ApiFetchOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
+  rawBody?: string
+  contentType?: string
+  headers?: Record<string, string>
   signal?: AbortSignal
   skipAuthRedirect?: boolean
 }
@@ -46,10 +49,17 @@ export async function apiFetch<T>(
   path: string,
   options: ApiFetchOptions = {},
 ): Promise<T> {
-  const headers: Record<string, string> = {}
-  const hasBody = options.body !== undefined
-  if (hasBody) {
+  const headers: Record<string, string> = { ...options.headers }
+  let requestBody: string | undefined
+
+  if (options.rawBody !== undefined) {
+    if (options.contentType) {
+      headers['Content-Type'] = options.contentType
+    }
+    requestBody = options.rawBody
+  } else if (options.body !== undefined) {
     headers['Content-Type'] = 'application/json'
+    requestBody = JSON.stringify(options.body)
   }
 
   const response = await fetch(path, {
@@ -57,7 +67,7 @@ export async function apiFetch<T>(
     headers,
     credentials: 'same-origin',
     signal: options.signal,
-    body: hasBody ? JSON.stringify(options.body) : undefined,
+    body: requestBody,
   })
 
   if (response.status === 204) {

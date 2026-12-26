@@ -13,6 +13,7 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { ProjectQuarantinePage } from './pages/ProjectQuarantinePage'
 import { ProjectRunsPage } from './pages/ProjectRunsPage'
 import { ProjectTestsPage } from './pages/ProjectTestsPage'
+import { ProjectUploadPage } from './pages/ProjectUploadPage'
 import { ProjectsPage } from './pages/ProjectsPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { TestDetailPage } from './pages/TestDetailPage'
@@ -42,6 +43,7 @@ const router = createBrowserRouter([
               { index: true, element: <ProjectTestsPage /> },
               { path: 'runs', element: <ProjectRunsPage /> },
               { path: 'quarantine', element: <ProjectQuarantinePage /> },
+              { path: 'upload', element: <ProjectUploadPage /> },
               { path: 'tests/:testId', element: <TestDetailPage /> },
             ],
           },
