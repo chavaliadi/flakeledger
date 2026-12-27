@@ -75,27 +75,46 @@ function extractNodeMessage(rawNode: unknown): string | null {
   );
 }
 
+// Limitation: fast-xml-parser groups child tags by name, so interleaved different
+// retry tags keep per-tag order rather than exact document order (counts are unchanged).
+const RETRY_TAGS = new Set(["flakyFailure", "flakyError", "rerunFailure", "rerunError"]);
+
 function extractOutcome(testCase: XmlNode): {
   status: TestStatus;
   message: string | null;
-} {
-  // Check presence instead of truthiness so self-closing tags like <failure/> still fail.
+}[] {
+  const outcomes: { status: TestStatus; message: string | null }[] = [];
+
+  // Maven Surefire retry tags each count as their own failed attempt,
+  // emitted before the final result.
+  for (const key of Object.keys(testCase)) {
+    if (!RETRY_TAGS.has(key)) {
+      continue;
+    }
+    for (const rawNode of toArray(testCase[key])) {
+      outcomes.push({ status: "failed", message: extractNodeMessage(rawNode) });
+    }
+  }
+
+  // Final outcome: failure takes precedence over error over skipped, else passed.
+  // Check presence instead of truthiness so self-closing tags still fail.
   if ("failure" in testCase && testCase.failure !== undefined) {
-    return { status: "failed", message: extractNodeMessage(testCase.failure) };
+    outcomes.push({ status: "failed", message: extractNodeMessage(testCase.failure) });
+  } else if ("error" in testCase && testCase.error !== undefined) {
+    outcomes.push({ status: "failed", message: extractNodeMessage(testCase.error) });
+  } else if ("skipped" in testCase && testCase.skipped !== undefined) {
+    outcomes.push({ status: "skipped", message: extractNodeMessage(testCase.skipped) });
+  } else {
+    outcomes.push({ status: "passed", message: null });
   }
-  if ("error" in testCase && testCase.error !== undefined) {
-    return { status: "failed", message: extractNodeMessage(testCase.error) };
-  }
-  if ("skipped" in testCase && testCase.skipped !== undefined) {
-    return { status: "skipped", message: extractNodeMessage(testCase.skipped) };
-  }
-  return { status: "passed", message: null };
+
+  return outcomes;
 }
 
 function parseTestCase(
   rawCase: unknown,
   inheritedSuite: string,
-): JUnitTestResult {
+): JUnitTestResult[] {
   if (!isRecord(rawCase)) {
     throw new JUnitParseError("Test case is missing a name");
   }
@@ -107,9 +126,17 @@ function parseTestCase(
 
   const suite = nonEmptyString(rawCase["@_classname"]) ?? inheritedSuite;
   const durationMs = parseDurationMs(rawCase["@_time"]);
-  const { status, message } = extractOutcome(rawCase);
+  const outcomes = extractOutcome(rawCase);
 
-  return { suite, name, status, durationMs, message };
+  // A retry tag emits its own failed attempt before the final result, so one
+  // testcase yields one result per attempt, like repeated testcases do.
+  return outcomes.map(({ status, message }) => ({
+    suite,
+    name,
+    status,
+    durationMs,
+    message,
+  }));
 }
 
 function collectFromSuite(
@@ -124,7 +151,7 @@ function collectFromSuite(
   const suiteName = nonEmptyString(rawSuite["@_name"]) ?? inheritedSuite;
 
   for (const rawCase of toArray(rawSuite.testcase)) {
-    results.push(parseTestCase(rawCase, suiteName));
+    results.push(...parseTestCase(rawCase, suiteName));
   }
 
   for (const childSuite of toArray(rawSuite.testsuite)) {
@@ -182,7 +209,7 @@ export function parseJUnitXml(xml: string): JUnitTestResult[] {
         collectFromSuite(childSuite, "", results);
       }
       for (const rawCase of toArray(rootSuites.testcase)) {
-        results.push(parseTestCase(rawCase, ""));
+        results.push(...parseTestCase(rawCase, ""));
       }
     }
   } else {

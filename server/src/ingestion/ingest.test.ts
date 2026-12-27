@@ -434,6 +434,36 @@ describe("ingest routes", () => {
     expect(await ResultModel.countDocuments()).toBe(4);
   });
 
+  it("does not treat a Surefire flakyFailure-only testcase as a blocking failure", async () => {
+    const { apiKey } = await createProjectWithKey("ada@example.com", "Shop");
+    const xml = `<testsuite name="checkout">
+      <testcase classname="checkout.pay" name="retries once" time="0.2">
+        <flakyFailure message="temporary timeout" />
+      </testcase>
+    </testsuite>`;
+
+    const res = await request(app)
+      .post("/api/ingest")
+      .query({
+        externalId: "ci-surefire-flaky",
+        commitSha: SHA_A_LOWER,
+        environment: "linux",
+      })
+      .set("Authorization", `Bearer ${apiKey}`)
+      .set("Content-Type", "application/xml")
+      .send(xml);
+
+    expect(res.status).toBe(201);
+    expect(res.body.run.totals).toEqual({
+      total: 2,
+      passed: 1,
+      failed: 1,
+      skipped: 0,
+    });
+    expect(res.body.failures.blocking).toEqual([]);
+    expect(await ResultModel.countDocuments()).toBe(2);
+  });
+
   it("rolls back the run if saving results fails", async () => {
     const { apiKey } = await createProjectWithKey("ada@example.com", "Shop");
     const spy = vi

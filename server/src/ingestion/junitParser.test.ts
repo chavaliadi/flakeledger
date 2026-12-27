@@ -219,6 +219,39 @@ describe("parseJUnitXml", () => {
     ]);
   });
 
+  it("records each Maven Surefire retry tag as an extra failed attempt, then the final result", () => {
+    const xml = `
+      <testsuite name="retries">
+        <testcase name="t">
+          <flakyFailure message="boom" />
+        </testcase>
+        <testcase name="m">
+          <flakyFailure message="first" />
+          <rerunError message="second" />
+        </testcase>
+        <testcase name="f" time="0.1">
+          <failure message="final fail" />
+          <rerunFailure message="retry 1" />
+        </testcase>
+        <testcase name="e">
+          <flakyError message="err" />
+        </testcase>
+      </testsuite>
+    `;
+
+    expect(parseJUnitXml(xml)).toEqual([
+      { suite: "retries", name: "t", status: "failed", durationMs: 0, message: "boom" },
+      { suite: "retries", name: "t", status: "passed", durationMs: 0, message: null },
+      { suite: "retries", name: "m", status: "failed", durationMs: 0, message: "first" },
+      { suite: "retries", name: "m", status: "failed", durationMs: 0, message: "second" },
+      { suite: "retries", name: "m", status: "passed", durationMs: 0, message: null },
+      { suite: "retries", name: "f", status: "failed", durationMs: 100, message: "retry 1" },
+      { suite: "retries", name: "f", status: "failed", durationMs: 100, message: "final fail" },
+      { suite: "retries", name: "e", status: "failed", durationMs: 0, message: "err" },
+      { suite: "retries", name: "e", status: "passed", durationMs: 0, message: null },
+    ]);
+  });
+
   it("throws JUnitParseError for invalid XML", () => {
     expect(() => parseJUnitXml("")).toThrow(JUnitParseError);
     expect(() => parseJUnitXml("<testsuite><testcase name='a'>")).toThrow(
