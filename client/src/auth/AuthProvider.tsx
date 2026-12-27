@@ -17,12 +17,26 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [logoutError, setLogoutError] = useState<string | null>(null)
 
-  const { data: user = null, isLoading } = useQuery({
+  const {
+    data: user = null,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useQuery({
     queryKey: queryKeys.auth.me,
     queryFn: ({ signal }) => fetchCurrentUser(signal),
     retry: false,
     staleTime: 60_000,
   })
+
+  const sessionError = isError
+    ? 'Could not verify your session. Please try again.'
+    : null
+
+  const retrySession = useCallback(async () => {
+    await refetch()
+  }, [refetch])
 
   const setSessionUser = useCallback(
     (nextUser: User) => {
@@ -66,7 +80,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
     <AuthContext.Provider
       value={{
         user,
-        isLoading,
+        isLoading: isLoading || (isError && isFetching),
+        sessionError,
+        retrySession,
         isLoggingOut,
         logoutError,
         setSessionUser,

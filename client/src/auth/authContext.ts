@@ -4,6 +4,8 @@ import type { User } from '../api/auth'
 export interface AuthContextValue {
   user: User | null
   isLoading: boolean
+  sessionError: string | null
+  retrySession: () => Promise<void>
   isLoggingOut: boolean
   logoutError: string | null
   setSessionUser: (user: User) => void

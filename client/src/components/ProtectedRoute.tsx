@@ -1,8 +1,9 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/authContext'
+import { ErrorState } from './QueryStates'
 
 export function ProtectedRoute() {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading, sessionError, retrySession } = useAuth()
   const location = useLocation()
 
   if (isLoading) {
@@ -10,6 +11,17 @@ export function ProtectedRoute() {
       <p role="status" className="text-sm text-slate-600">
         Checking session...
       </p>
+    )
+  }
+
+  if (sessionError) {
+    return (
+      <ErrorState
+        message={sessionError}
+        onRetry={() => {
+          void retrySession()
+        }}
+      />
     )
   }
 
