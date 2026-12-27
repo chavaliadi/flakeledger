@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { ApiError } from '../api/client'
 import { queryKeys } from '../api/queryKeys'
 import { fetchProjectTests, type WindowDays } from '../api/tests'
+import { DayWindowToggle } from '../components/DayWindowToggle'
 import { Pagination } from '../components/Pagination'
 import {
   EmptyState,
@@ -13,10 +14,10 @@ import {
 import { useCurrentProject } from '../components/projects/projectContext'
 import { TestSummaryBar } from '../components/tests/TestSummaryBar'
 import { TestsTable } from '../components/tests/TestsTable'
+import { parseDays, parsePage } from '../lib/queryParams'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import type { FlakinessStatus } from '../types/flakiness'
 
-const VALID_DAYS: readonly WindowDays[] = [7, 30, 90]
 const VALID_STATUSES = new Set<FlakinessStatus>([
   'confirmed',
   'suspected',
@@ -24,25 +25,11 @@ const VALID_STATUSES = new Set<FlakinessStatus>([
   'insufficient-data',
 ])
 
-function parseDays(raw: string | null): WindowDays {
-  if (raw === '7') return 7
-  if (raw === '90') return 90
-  return 30
-}
-
 function parseStatus(raw: string | null): FlakinessStatus | undefined {
   if (raw && VALID_STATUSES.has(raw as FlakinessStatus)) {
     return raw as FlakinessStatus
   }
   return undefined
-}
-
-function parsePage(raw: string | null): number {
-  if (!raw || !/^[1-9]\d*$/.test(raw)) {
-    return 1
-  }
-  const value = Number(raw)
-  return Number.isSafeInteger(value) ? value : 1
 }
 
 export function ProjectTestsPage() {
@@ -218,27 +205,7 @@ export function ProjectTestsPage() {
           <span className="block text-xs font-medium text-slate-700">
             Time window
           </span>
-          <div
-            role="group"
-            aria-label="Time window"
-            className="inline-flex rounded border border-slate-300 bg-white p-0.5"
-          >
-            {VALID_DAYS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={days === option}
-                onClick={() => handleDaysChange(option)}
-                className={`rounded px-2.5 py-1 text-xs font-medium ${
-                  days === option
-                    ? 'bg-accent text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                {option}d
-              </button>
-            ))}
-          </div>
+          <DayWindowToggle days={days} onChange={handleDaysChange} />
         </div>
       </div>
 

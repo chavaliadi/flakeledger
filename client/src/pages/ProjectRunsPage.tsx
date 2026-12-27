@@ -12,15 +12,8 @@ import {
 import { RelativeTime } from '../components/RelativeTime'
 import { ShortCommit } from '../components/ShortCommit'
 import { useCurrentProject } from '../components/projects/projectContext'
+import { parsePage } from '../lib/queryParams'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-
-function parsePage(raw: string | null): number {
-  if (!raw || !/^[1-9]\d*$/.test(raw)) {
-    return 1
-  }
-  const value = Number(raw)
-  return Number.isSafeInteger(value) ? value : 1
-}
 
 export function ProjectRunsPage() {
   const project = useCurrentProject()

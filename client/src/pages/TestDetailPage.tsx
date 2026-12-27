@@ -7,6 +7,7 @@ import {
   type RankedTestSummary,
   type WindowDays,
 } from '../api/tests'
+import { DayWindowToggle } from '../components/DayWindowToggle'
 import {
   EmptyState,
   ErrorState,
@@ -19,15 +20,8 @@ import { ResultTimeline } from '../components/tests/ResultTimeline'
 import { TestHistoryList } from '../components/tests/TestHistoryList'
 import { TestPairsTable } from '../components/tests/TestPairsTable'
 import { formatSuite } from '../lib/format'
+import { parseDays } from '../lib/queryParams'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
-
-const VALID_DAYS: readonly WindowDays[] = [7, 30, 90]
-
-function parseDays(raw: string | null): WindowDays {
-  if (raw === '7') return 7
-  if (raw === '90') return 90
-  return 30
-}
 
 function buildReasonSentence(
   test: RankedTestSummary,
@@ -160,27 +154,11 @@ export function TestDetailPage() {
             </p>
           </div>
 
-          <div
-            role="group"
-            aria-label="Time window"
-            className="inline-flex shrink-0 self-start rounded border border-slate-300 bg-white p-0.5"
-          >
-            {VALID_DAYS.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={days === option}
-                onClick={() => handleDaysChange(option)}
-                className={`rounded px-2.5 py-1 text-xs font-medium ${
-                  days === option
-                    ? 'bg-accent text-white'
-                    : 'text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                {option}d
-              </button>
-            ))}
-          </div>
+          <DayWindowToggle
+            days={days}
+            onChange={handleDaysChange}
+            className="shrink-0 self-start"
+          />
         </div>
       </div>
 

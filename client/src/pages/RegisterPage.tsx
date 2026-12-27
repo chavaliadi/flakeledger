@@ -5,6 +5,7 @@ import { registerRequest } from '../api/auth'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/authContext'
 import { readRedirectFromState } from '../auth/safeRedirect'
+import { TextField } from '../components/TextField'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 export function RegisterPage() {
@@ -84,95 +85,42 @@ export function RegisterPage() {
           </p>
         ) : null}
 
-        <div className="space-y-1">
-          <label
-            htmlFor="register-name"
-            className="block text-sm font-medium text-slate-800"
-          >
-            Name
-          </label>
-          <input
-            id="register-name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            required
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.name)}
-            aria-describedby={
-              fieldErrors.name ? 'register-name-error' : undefined
-            }
-            className="block w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-          />
-          {fieldErrors.name ? (
-            <p id="register-name-error" className="text-xs text-red-800">
-              {fieldErrors.name}
-            </p>
-          ) : null}
-        </div>
+        <TextField
+          id="register-name"
+          name="name"
+          type="text"
+          label="Name"
+          autoComplete="name"
+          required
+          value={name}
+          onChange={setName}
+          error={fieldErrors.name}
+        />
 
-        <div className="space-y-1">
-          <label
-            htmlFor="register-email"
-            className="block text-sm font-medium text-slate-800"
-          >
-            Email
-          </label>
-          <input
-            id="register-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.email)}
-            aria-describedby={
-              fieldErrors.email ? 'register-email-error' : undefined
-            }
-            className="block w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-          />
-          {fieldErrors.email ? (
-            <p id="register-email-error" className="text-xs text-red-800">
-              {fieldErrors.email}
-            </p>
-          ) : null}
-        </div>
+        <TextField
+          id="register-email"
+          name="email"
+          type="email"
+          label="Email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={setEmail}
+          error={fieldErrors.email}
+        />
 
-        <div className="space-y-1">
-          <label
-            htmlFor="register-password"
-            className="block text-sm font-medium text-slate-800"
-          >
-            Password
-          </label>
-          <input
-            id="register-password"
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.password)}
-            aria-describedby={
-              fieldErrors.password
-                ? 'register-password-error'
-                : 'register-password-hint'
-            }
-            className="block w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-          />
-          {fieldErrors.password ? (
-            <p id="register-password-error" className="text-xs text-red-800">
-              {fieldErrors.password}
-            </p>
-          ) : (
-            <p id="register-password-hint" className="text-xs text-slate-500">
-              At least 8 characters.
-            </p>
-          )}
-        </div>
+        <TextField
+          id="register-password"
+          name="password"
+          type="password"
+          label="Password"
+          autoComplete="new-password"
+          required
+          value={password}
+          onChange={setPassword}
+          error={fieldErrors.password}
+          hint="At least 8 characters."
+        />
 
         <button
           type="submit"

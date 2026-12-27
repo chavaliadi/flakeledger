@@ -3,6 +3,7 @@ import { type FormEvent, useState } from 'react'
 import { ApiError } from '../api/client'
 import { type IngestResponse, uploadReportRequest } from '../api/ingest'
 import { queryKeys } from '../api/queryKeys'
+import { TextField } from '../components/TextField'
 import { useCurrentProject } from '../components/projects/projectContext'
 import { CiSnippetCard } from '../components/upload/CiSnippetCard'
 import { UploadResultPanel } from '../components/upload/UploadResultPanel'
@@ -169,118 +170,55 @@ export function ProjectUploadPage() {
               ) : null}
             </div>
 
-            <div className="space-y-1">
-              <label
-                htmlFor="upload-api-key"
-                className="block text-xs font-medium text-slate-800"
-              >
-                Project API key
-              </label>
-              <input
-                id="upload-api-key"
-                type="password"
-                autoComplete="off"
-                value={apiKey}
-                onChange={(event) => setApiKey(event.target.value)}
-                placeholder="flk_..."
-                aria-invalid={Boolean(fieldErrors.apiKey)}
-                aria-describedby={
-                  fieldErrors.apiKey ? 'upload-api-key-error' : undefined
-                }
-                className="block w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm text-slate-900"
-              />
-              {fieldErrors.apiKey ? (
-                <p id="upload-api-key-error" className="text-xs text-red-800">
-                  {fieldErrors.apiKey}
-                </p>
-              ) : null}
-            </div>
+            <TextField
+              id="upload-api-key"
+              type="password"
+              label="Project API key"
+              autoComplete="off"
+              value={apiKey}
+              onChange={setApiKey}
+              placeholder="flk_..."
+              error={fieldErrors.apiKey}
+              size="sm"
+              monospace
+            />
 
-            <div className="space-y-1">
-              <label
-                htmlFor="upload-external-id"
-                className="block text-xs font-medium text-slate-800"
-              >
-                Run ID
-              </label>
-              <input
-                id="upload-external-id"
-                type="text"
-                value={externalId}
-                onChange={(event) => setExternalId(event.target.value)}
-                placeholder="e.g. build-123-1"
-                aria-invalid={Boolean(fieldErrors.externalId)}
-                aria-describedby={
-                  fieldErrors.externalId ? 'upload-external-id-error' : undefined
-                }
-                className="block w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm text-slate-900"
-              />
-              {fieldErrors.externalId ? (
-                <p
-                  id="upload-external-id-error"
-                  className="text-xs text-red-800"
-                >
-                  {fieldErrors.externalId}
-                </p>
-              ) : null}
-            </div>
+            <TextField
+              id="upload-external-id"
+              type="text"
+              label="Run ID"
+              value={externalId}
+              onChange={setExternalId}
+              placeholder="e.g. build-123-1"
+              error={fieldErrors.externalId}
+              size="sm"
+              monospace
+            />
 
-            <div className="space-y-1">
-              <label
-                htmlFor="upload-environment"
-                className="block text-xs font-medium text-slate-800"
-              >
-                Environment
-              </label>
-              <input
-                id="upload-environment"
-                type="text"
-                value={environment}
-                onChange={(event) => setEnvironment(event.target.value)}
-                placeholder="e.g. node22-linux"
-                aria-invalid={Boolean(fieldErrors.environment)}
-                aria-describedby={
-                  fieldErrors.environment
-                    ? 'upload-environment-error'
-                    : undefined
-                }
-                className="block w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm text-slate-900"
-              />
-              {fieldErrors.environment ? (
-                <p
-                  id="upload-environment-error"
-                  className="text-xs text-red-800"
-                >
-                  {fieldErrors.environment}
-                </p>
-              ) : null}
-            </div>
+            <TextField
+              id="upload-environment"
+              type="text"
+              label="Environment"
+              value={environment}
+              onChange={setEnvironment}
+              placeholder="e.g. node22-linux"
+              error={fieldErrors.environment}
+              size="sm"
+              monospace
+            />
 
-            <div className="space-y-1 sm:col-span-2">
-              <label
-                htmlFor="upload-commit"
-                className="block text-xs font-medium text-slate-800"
-              >
-                Commit SHA (40 hex characters)
-              </label>
-              <input
-                id="upload-commit"
-                type="text"
-                value={commitSha}
-                onChange={(event) => setCommitSha(event.target.value)}
-                placeholder="40-character commit SHA"
-                aria-invalid={Boolean(fieldErrors.commitSha)}
-                aria-describedby={
-                  fieldErrors.commitSha ? 'upload-commit-error' : undefined
-                }
-                className="block w-full rounded border border-slate-300 bg-white px-3 py-1.5 font-mono text-sm text-slate-900"
-              />
-              {fieldErrors.commitSha ? (
-                <p id="upload-commit-error" className="text-xs text-red-800">
-                  {fieldErrors.commitSha}
-                </p>
-              ) : null}
-            </div>
+            <TextField
+              id="upload-commit"
+              type="text"
+              label="Commit SHA (40 hex characters)"
+              value={commitSha}
+              onChange={setCommitSha}
+              placeholder="40-character commit SHA"
+              error={fieldErrors.commitSha}
+              size="sm"
+              monospace
+              className="sm:col-span-2"
+            />
           </div>
 
           <button

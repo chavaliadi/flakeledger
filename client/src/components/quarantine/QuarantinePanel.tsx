@@ -5,6 +5,7 @@ import { createQuarantineRequest } from '../../api/quarantines'
 import { queryKeys } from '../../api/queryKeys'
 import type { TestQuarantineSummary } from '../../api/tests'
 import { RelativeTime } from '../RelativeTime'
+import { TextField } from '../TextField'
 import { ReleaseQuarantineButton } from './ReleaseQuarantineButton'
 
 interface QuarantinePanelProps {
@@ -152,61 +153,31 @@ export function QuarantinePanel({
           ) : null}
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
-              <label
-                htmlFor="quarantine-owner"
-                className="block text-xs font-medium text-slate-800"
-              >
-                Owner
-              </label>
-              <input
-                id="quarantine-owner"
-                name="owner"
-                type="text"
-                required
-                value={owner}
-                onChange={(event) => setOwner(event.target.value)}
-                placeholder="e.g. Checkout team"
-                aria-invalid={Boolean(fieldErrors.owner)}
-                aria-describedby={
-                  fieldErrors.owner ? 'quarantine-owner-error' : undefined
-                }
-                className="block w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
-              />
-              {fieldErrors.owner ? (
-                <p id="quarantine-owner-error" className="text-xs text-red-800">
-                  {fieldErrors.owner}
-                </p>
-              ) : null}
-            </div>
+            <TextField
+              id="quarantine-owner"
+              name="owner"
+              type="text"
+              label="Owner"
+              required
+              value={owner}
+              onChange={setOwner}
+              placeholder="e.g. Checkout team"
+              error={fieldErrors.owner}
+              size="sm"
+            />
 
-            <div className="space-y-1">
-              <label
-                htmlFor="quarantine-reason"
-                className="block text-xs font-medium text-slate-800"
-              >
-                Reason
-              </label>
-              <input
-                id="quarantine-reason"
-                name="reason"
-                type="text"
-                required
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-                placeholder="e.g. Intermittent timeout in CI"
-                aria-invalid={Boolean(fieldErrors.reason)}
-                aria-describedby={
-                  fieldErrors.reason ? 'quarantine-reason-error' : undefined
-                }
-                className="block w-full rounded border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
-              />
-              {fieldErrors.reason ? (
-                <p id="quarantine-reason-error" className="text-xs text-red-800">
-                  {fieldErrors.reason}
-                </p>
-              ) : null}
-            </div>
+            <TextField
+              id="quarantine-reason"
+              name="reason"
+              type="text"
+              label="Reason"
+              required
+              value={reason}
+              onChange={setReason}
+              placeholder="e.g. Intermittent timeout in CI"
+              error={fieldErrors.reason}
+              size="sm"
+            />
           </div>
 
           <button

@@ -5,6 +5,7 @@ import { loginRequest } from '../api/auth'
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/authContext'
 import { readRedirectFromState } from '../auth/safeRedirect'
+import { TextField } from '../components/TextField'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 
 export function LoginPage() {
@@ -83,59 +84,29 @@ export function LoginPage() {
           </p>
         ) : null}
 
-        <div className="space-y-1">
-          <label
-            htmlFor="login-email"
-            className="block text-sm font-medium text-slate-800"
-          >
-            Email
-          </label>
-          <input
-            id="login-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.email)}
-            aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
-            className="block w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-          />
-          {fieldErrors.email ? (
-            <p id="login-email-error" className="text-xs text-red-800">
-              {fieldErrors.email}
-            </p>
-          ) : null}
-        </div>
+        <TextField
+          id="login-email"
+          name="email"
+          type="email"
+          label="Email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={setEmail}
+          error={fieldErrors.email}
+        />
 
-        <div className="space-y-1">
-          <label
-            htmlFor="login-password"
-            className="block text-sm font-medium text-slate-800"
-          >
-            Password
-          </label>
-          <input
-            id="login-password"
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-            aria-invalid={Boolean(fieldErrors.password)}
-            aria-describedby={
-              fieldErrors.password ? 'login-password-error' : undefined
-            }
-            className="block w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-          />
-          {fieldErrors.password ? (
-            <p id="login-password-error" className="text-xs text-red-800">
-              {fieldErrors.password}
-            </p>
-          ) : null}
-        </div>
+        <TextField
+          id="login-password"
+          name="password"
+          type="password"
+          label="Password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={setPassword}
+          error={fieldErrors.password}
+        />
 
         <button
           type="submit"
