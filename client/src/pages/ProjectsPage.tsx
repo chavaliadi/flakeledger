@@ -34,17 +34,26 @@ export function ProjectsPage() {
 
   function handleCreated({ project, apiKey }: ProjectWithApiKeyResponse) {
     setRevealedKey({ projectName: project.name, apiKey, action: 'created' })
-    queryClient.setQueryData<Project[]>(queryKeys.projects.all, (current) => [
-      project,
-      ...(current ?? []),
-    ])
+    queryClient.setQueryData<Project[]>(queryKeys.projects.all, (current) =>
+      current ? [project, ...current] : undefined,
+    )
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.projects.all,
+      exact: true,
+    })
   }
 
   function handleRotated({ project, apiKey }: ProjectWithApiKeyResponse) {
     setRevealedKey({ projectName: project.name, apiKey, action: 'rotated' })
     queryClient.setQueryData<Project[]>(queryKeys.projects.all, (current) =>
-      (current ?? []).map((item) => (item.id === project.id ? project : item)),
+      current
+        ? current.map((item) => (item.id === project.id ? project : item))
+        : undefined,
     )
+    void queryClient.invalidateQueries({
+      queryKey: queryKeys.projects.all,
+      exact: true,
+    })
   }
 
   const projects = projectsQuery.data ?? []
