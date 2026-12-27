@@ -96,4 +96,43 @@ describe("assessFlakiness", () => {
       score: 1,
     });
   });
+
+  it("does not count a pair with passed=0 and failed=0 as comparable", () => {
+    expect(
+      assessFlakiness([
+        { commitSha: "aaa111", environment: "linux", passed: 0, failed: 0 },
+      ]),
+    ).toEqual({
+      status: "insufficient-data",
+      comparablePairs: 0,
+      conflictingPairs: 0,
+      score: 0,
+    });
+  });
+
+  it("counts two ungrouped entries with the same commit and environment as separate pairs", () => {
+    expect(
+      assessFlakiness([
+        { commitSha: "aaa111", environment: "linux", passed: 1, failed: 0 },
+        { commitSha: "aaa111", environment: "linux", passed: 0, failed: 1 },
+      ]),
+    ).toEqual({
+      status: "insufficient-data",
+      comparablePairs: 0,
+      conflictingPairs: 0,
+      score: 0,
+    });
+
+    expect(
+      assessFlakiness([
+        { commitSha: "aaa111", environment: "linux", passed: 2, failed: 0 },
+        { commitSha: "aaa111", environment: "linux", passed: 0, failed: 2 },
+      ]),
+    ).toEqual({
+      status: "consistent",
+      comparablePairs: 2,
+      conflictingPairs: 0,
+      score: 0,
+    });
+  });
 });

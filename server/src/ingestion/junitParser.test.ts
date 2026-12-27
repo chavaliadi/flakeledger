@@ -417,4 +417,131 @@ describe("parseJUnitXml", () => {
       parseJUnitXml(`<testsuite name="s"><testcase name="   " /></testsuite>`),
     ).toThrow(JUnitParseError);
   });
+
+  it("supports testcase children directly under testsuites", () => {
+    const xml = `<testsuites><testcase name="direct" time="0.1" /></testsuites>`;
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "",
+        name: "direct",
+        status: "passed",
+        durationMs: 100,
+        message: null,
+      },
+    ]);
+  });
+
+  it("uses an empty suite string when testsuite name and testcase classname are missing", () => {
+    const xml = `<testsuite><testcase name="orphan" /></testsuite>`;
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "",
+        name: "orphan",
+        status: "passed",
+        durationMs: 0,
+        message: null,
+      },
+    ]);
+  });
+
+  it("prefers failure over error when both tags are present", () => {
+    const xml = `
+      <testsuite name="precedence">
+        <testcase name="both">
+          <failure message="failure wins" />
+          <error message="error loses" />
+        </testcase>
+      </testsuite>
+    `;
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "precedence",
+        name: "both",
+        status: "failed",
+        durationMs: 0,
+        message: "failure wins",
+      },
+    ]);
+  });
+
+  it("parses a report containing only skipped tests", () => {
+    const xml = `
+      <testsuite name="skipped-only">
+        <testcase name="s1"><skipped message="env" /></testcase>
+        <testcase name="s2"><skipped /></testcase>
+      </testsuite>
+    `;
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "skipped-only",
+        name: "s1",
+        status: "skipped",
+        durationMs: 0,
+        message: "env",
+      },
+      {
+        suite: "skipped-only",
+        name: "s2",
+        status: "skipped",
+        durationMs: 0,
+        message: null,
+      },
+    ]);
+  });
+
+  it("normalizes whitespace-only failure, error, and skipped text to null", () => {
+    const xml = `
+      <testsuite name="whitespace">
+        <testcase name="f"><failure>   \n\t  </failure></testcase>
+        <testcase name="e"><error>   \n  </error></testcase>
+        <testcase name="s"><skipped> \t </skipped></testcase>
+      </testsuite>
+    `;
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "whitespace",
+        name: "f",
+        status: "failed",
+        durationMs: 0,
+        message: null,
+      },
+      {
+        suite: "whitespace",
+        name: "e",
+        status: "failed",
+        durationMs: 0,
+        message: null,
+      },
+      {
+        suite: "whitespace",
+        name: "s",
+        status: "skipped",
+        durationMs: 0,
+        message: null,
+      },
+    ]);
+  });
+
+  it("ignores properties, system-out, and system-err elements", () => {
+    const xml = `
+      <testsuite name="extras">
+        <properties><property name="env" value="ci" /></properties>
+        <testcase name="noisy">
+          <system-out>stdout noise</system-out>
+          <system-err>stderr noise</system-err>
+        </testcase>
+        <system-out>suite stdout</system-out>
+        <system-err>suite stderr</system-err>
+      </testsuite>
+    `;
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "extras",
+        name: "noisy",
+        status: "passed",
+        durationMs: 0,
+        message: null,
+      },
+    ]);
+  });
 });
