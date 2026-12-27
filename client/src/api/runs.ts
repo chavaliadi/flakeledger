@@ -1,6 +1,6 @@
 import { apiFetch } from './client'
 
-export interface RunTotals {
+interface RunTotals {
   total: number
   passed: number
   failed: number

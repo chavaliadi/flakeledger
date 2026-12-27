@@ -39,15 +39,13 @@ export function createProjectRouter(config: ProjectRouterConfig): Router {
 
   router.get("/:projectId", async (req, res) => {
     const ownerId = getAuthenticatedUserId(req);
-    const projectId = String(req.params.projectId ?? "");
-    const project = await getOwnedProject(ownerId, projectId);
+    const project = await getOwnedProject(ownerId, req.params.projectId);
     res.status(200).json({ project });
   });
 
   router.post("/:projectId/rotate-key", async (req, res) => {
     const ownerId = getAuthenticatedUserId(req);
-    const projectId = String(req.params.projectId ?? "");
-    const result = await rotateProjectApiKey(ownerId, projectId);
+    const result = await rotateProjectApiKey(ownerId, req.params.projectId);
     res.status(200).json(result);
   });
 

@@ -8,11 +8,10 @@ export function createRunRouter(): Router {
 
   router.get<{ projectId: string }>("/", async (req, res) => {
     const ownerId = getAuthenticatedUserId(req);
-    const projectId = String(req.params.projectId ?? "");
     const query = listRunsQuerySchema.parse(req.query);
     const result = await listRunsForProject(
       ownerId,
-      projectId,
+      req.params.projectId,
       query.page ?? 1,
     );
     res.status(200).json(result);

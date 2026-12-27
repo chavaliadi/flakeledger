@@ -2,7 +2,7 @@ import { type PublicRun, toPublicRun } from "../ingestion/ingestService.js";
 import { RunModel } from "../ingestion/runModel.js";
 import { getOwnedProject } from "../projects/projectService.js";
 
-export const RUNS_PAGE_SIZE = 25;
+const RUNS_PAGE_SIZE = 25;
 
 export interface PaginatedRuns {
   runs: PublicRun[];

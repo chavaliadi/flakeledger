@@ -31,13 +31,13 @@ export interface PublicRun {
   totals: RunTotals;
 }
 
-export interface FailedTestRef {
+interface FailedTestRef {
   testId: string;
   suite: string;
   name: string;
 }
 
-export interface IngestFailures {
+interface IngestFailures {
   blocking: FailedTestRef[];
   quarantined: FailedTestRef[];
 }

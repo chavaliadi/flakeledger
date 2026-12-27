@@ -1,7 +1,7 @@
 import { useOutletContext } from 'react-router'
 import type { Project } from '../../api/projects'
 
-export interface ProjectOutletContext {
+interface ProjectOutletContext {
   project: Project
 }
 

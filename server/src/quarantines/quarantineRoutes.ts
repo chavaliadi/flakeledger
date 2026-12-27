@@ -15,11 +15,10 @@ export function createQuarantineRouter(): Router {
 
   router.get<{ projectId: string }>("/", async (req, res) => {
     const ownerId = getAuthenticatedUserId(req);
-    const projectId = String(req.params.projectId ?? "");
     const query = listQuarantinesQuerySchema.parse(req.query);
     const quarantines = await listQuarantinesForProject(
       ownerId,
-      projectId,
+      req.params.projectId,
       query.state ?? "active",
     );
     res.status(200).json({ quarantines });
@@ -27,11 +26,10 @@ export function createQuarantineRouter(): Router {
 
   router.post<{ projectId: string }>("/", async (req, res) => {
     const ownerId = getAuthenticatedUserId(req);
-    const projectId = String(req.params.projectId ?? "");
     const body = createQuarantineSchema.parse(req.body);
     const quarantine = await createQuarantine({
       ownerId,
-      projectId,
+      projectId: req.params.projectId,
       testId: body.testId,
       owner: body.owner,
       reason: body.reason,
@@ -43,8 +41,7 @@ export function createQuarantineRouter(): Router {
     "/:quarantineId",
     async (req, res) => {
       const ownerId = getAuthenticatedUserId(req);
-      const projectId = String(req.params.projectId ?? "");
-      const quarantineId = String(req.params.quarantineId ?? "");
+      const { projectId, quarantineId } = req.params;
       const quarantine = await releaseQuarantine(
         ownerId,
         projectId,

@@ -9,7 +9,7 @@ export function readRedirectFromState(state: unknown): string {
   return getSafeRedirectPath(from)
 }
 
-export function getSafeRedirectPath(candidate: unknown): string {
+function getSafeRedirectPath(candidate: unknown): string {
   if (typeof candidate !== 'string' || candidate.length === 0) {
     return DEFAULT_REDIRECT
   }

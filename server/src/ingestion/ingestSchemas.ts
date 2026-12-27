@@ -40,5 +40,3 @@ export const ingestQuerySchema = z.object({
     )
     .optional(),
 });
-
-export type IngestQueryInput = z.infer<typeof ingestQuerySchema>;

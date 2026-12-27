@@ -29,14 +29,6 @@ export function formatExactDate(isoDate: string): string {
   return exactFormatter.format(date)
 }
 
-export function formatShortDate(isoDate: string): string {
-  const date = new Date(isoDate)
-  if (Number.isNaN(date.getTime())) {
-    return ''
-  }
-  return shortDateFormatter.format(date)
-}
-
 export function formatRelativeTime(isoDate: string): string {
   const date = new Date(isoDate)
   if (Number.isNaN(date.getTime())) {

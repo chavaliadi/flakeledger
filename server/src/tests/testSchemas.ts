@@ -4,7 +4,7 @@ import { positivePageSchema } from "../runs/runSchemas.js";
 const VALID_DAYS = [7, 30, 90] as const;
 export type WindowDays = (typeof VALID_DAYS)[number];
 
-export const daysQuerySchema = z
+const daysQuerySchema = z
   .enum(["7", "30", "90"], { error: "days must be 7, 30, or 90" })
   .transform((value): WindowDays => {
     if (value === "7") return 7;

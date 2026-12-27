@@ -2,7 +2,7 @@ import type { CookieOptions } from "express";
 import jwt from "jsonwebtoken";
 
 export const SESSION_COOKIE_NAME = "flakeledger_session";
-export const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const SESSION_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 export function signSessionToken(userId: string, jwtSecret: string): string {
   return jwt.sign({ sub: userId }, jwtSecret, {
