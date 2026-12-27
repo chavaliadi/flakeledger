@@ -45,7 +45,7 @@ export function ProjectListItem({ project, onRotated }: ProjectListItemProps) {
         <div className="min-w-0">
           <Link
             to={`/projects/${encodeURIComponent(project.id)}`}
-            className="block truncate rounded text-sm font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
+            className="block wrap-anywhere rounded text-sm font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
           >
             {project.name}
           </Link>

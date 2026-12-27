@@ -168,7 +168,7 @@ export function ResultTimeline({ history }: ResultTimelineProps) {
 
       <p
         aria-live="polite"
-        className="min-h-5 rounded bg-slate-50 px-2.5 py-1 text-xs text-slate-700"
+        className="min-h-5 wrap-anywhere rounded bg-slate-50 px-2.5 py-1 text-xs text-slate-700"
       >
         {activeEntry ? (
           <>

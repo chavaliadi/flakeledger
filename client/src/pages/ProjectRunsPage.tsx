@@ -110,54 +110,57 @@ export function ProjectRunsPage() {
 
       {/* Desktop table */}
       <div className="hidden overflow-hidden rounded-md border border-slate-200 bg-white md:block">
-        <table className="w-full border-collapse text-left text-sm">
+        <table className="w-full table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="px-3 py-2.5 lg:px-4">
                 Run ID
               </th>
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-22 px-3 py-2.5 lg:px-4">
                 Commit
               </th>
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-36 px-3 py-2.5 lg:w-48 lg:px-4">
                 Environment
               </th>
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-18 px-3 py-2.5 lg:w-20 lg:px-4">
                 Passed
               </th>
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-18 px-3 py-2.5 lg:w-20 lg:px-4">
                 Failed
               </th>
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-20 px-3 py-2.5 lg:w-22 lg:px-4">
                 Skipped
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right">
+              <th
+                scope="col"
+                className="w-28 px-3 py-2.5 text-right lg:w-32 lg:px-4"
+              >
                 Ran
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200">
             {data.runs.map((run) => (
-              <tr key={run.id} className="hover:bg-slate-50/70">
-                <td className="px-4 py-2.5 font-mono text-xs text-slate-900">
+              <tr key={run.id} className="align-top hover:bg-slate-50/70">
+                <td className="wrap-anywhere px-3 py-2.5 font-mono text-xs text-slate-900 lg:px-4">
                   {run.externalId}
                 </td>
-                <td className="px-4 py-2.5">
+                <td className="px-3 py-2.5 lg:px-4">
                   <ShortCommit commitSha={run.commitSha} />
                 </td>
-                <td className="px-4 py-2.5 font-mono text-xs text-slate-700">
+                <td className="wrap-anywhere px-3 py-2.5 font-mono text-xs text-slate-700 lg:px-4">
                   {run.environment}
                 </td>
-                <td className="px-4 py-2.5 tabular-nums text-xs font-medium text-teal-800">
+                <td className="px-3 py-2.5 tabular-nums text-xs font-medium text-teal-800 lg:px-4">
                   {run.totals.passed}
                 </td>
-                <td className="px-4 py-2.5 tabular-nums text-xs font-medium text-red-800">
+                <td className="px-3 py-2.5 tabular-nums text-xs font-medium text-red-800 lg:px-4">
                   {run.totals.failed}
                 </td>
-                <td className="px-4 py-2.5 tabular-nums text-xs text-slate-600">
+                <td className="px-3 py-2.5 tabular-nums text-xs text-slate-600 lg:px-4">
                   {run.totals.skipped}
                 </td>
-                <td className="px-4 py-2.5 text-right text-xs text-slate-600">
+                <td className="px-3 py-2.5 text-right text-xs text-slate-600 lg:px-4">
                   <RelativeTime isoDate={run.ranAt} />
                 </td>
               </tr>
@@ -171,16 +174,18 @@ export function ProjectRunsPage() {
         {data.runs.map((run) => (
           <li key={run.id} className="space-y-1.5 px-4 py-3 text-xs">
             <div className="flex items-start justify-between gap-2">
-              <code className="break-all font-mono font-medium text-slate-900">
+              <code className="min-w-0 wrap-anywhere font-mono font-medium text-slate-900">
                 {run.externalId}
               </code>
               <span className="shrink-0 text-slate-500">
                 <RelativeTime isoDate={run.ranAt} />
               </span>
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-slate-600">
               <ShortCommit commitSha={run.commitSha} />
-              <code className="font-mono">{run.environment}</code>
+              <code className="min-w-0 wrap-anywhere font-mono">
+                {run.environment}
+              </code>
             </div>
             <p className="flex flex-wrap gap-x-3 gap-y-1 tabular-nums">
               <span className="font-medium text-teal-800">

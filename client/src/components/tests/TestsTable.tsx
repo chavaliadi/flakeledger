@@ -33,19 +33,19 @@ export function TestsTable({ projectId, days, tests }: TestsTableProps) {
     <>
       {/* Desktop table */}
       <div className="hidden overflow-hidden rounded-md border border-slate-200 bg-white md:block">
-        <table className="w-full border-collapse text-left text-sm">
+        <table className="w-full table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-44 px-4 py-2.5">
                 Status
               </th>
               <th scope="col" className="px-4 py-2.5">
                 Test
               </th>
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-40 px-4 py-2.5">
                 Flake score
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right">
+              <th scope="col" className="w-32 px-4 py-2.5 text-right">
                 Last run
               </th>
             </tr>
@@ -68,11 +68,11 @@ export function TestsTable({ projectId, days, tests }: TestsTableProps) {
                   <td className="min-w-0 px-4 py-3">
                     <Link
                       to={testLink(test.testId)}
-                      className="break-words rounded font-mono text-xs font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
+                      className="wrap-anywhere rounded font-mono text-xs font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
                     >
                       {test.name}
                     </Link>
-                    <p className="mt-0.5 break-words text-xs text-slate-500">
+                    <p className="mt-0.5 wrap-anywhere text-xs text-slate-500">
                       {formatSuite(test.suite)}
                     </p>
                   </td>
@@ -117,11 +117,11 @@ export function TestsTable({ projectId, days, tests }: TestsTableProps) {
               <div className="min-w-0">
                 <Link
                   to={testLink(test.testId)}
-                  className="break-words rounded font-mono text-xs font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
+                  className="wrap-anywhere rounded font-mono text-xs font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
                 >
                   {test.name}
                 </Link>
-                <p className="mt-0.5 break-words text-xs text-slate-500">
+                <p className="mt-0.5 wrap-anywhere text-xs text-slate-500">
                   {formatSuite(test.suite)}
                 </p>
               </div>

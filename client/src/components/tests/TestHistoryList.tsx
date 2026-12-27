@@ -53,14 +53,14 @@ export function TestHistoryList({ history }: TestHistoryListProps) {
               className="space-y-2 px-4 py-3 text-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <span
                     className={`inline-flex rounded border px-2 py-0.5 font-medium ${badge.className}`}
                   >
                     {badge.label}
                   </span>
                   <ShortCommit commitSha={entry.commitSha} />
-                  <code className="font-mono text-slate-700">
+                  <code className="min-w-0 wrap-anywhere font-mono text-slate-700">
                     {entry.environment}
                   </code>
                   <span className="tabular-nums text-slate-500">
@@ -72,7 +72,7 @@ export function TestHistoryList({ history }: TestHistoryListProps) {
                 </span>
               </div>
 
-              <p className="break-all text-slate-500">
+              <p className="wrap-anywhere text-slate-500">
                 Run <code className="font-mono text-slate-700">{entry.externalId}</code>
               </p>
 
@@ -81,7 +81,7 @@ export function TestHistoryList({ history }: TestHistoryListProps) {
                   <summary className="cursor-pointer select-none px-2.5 py-1.5 font-medium text-slate-700 hover:text-slate-900">
                     Show message
                   </summary>
-                  <pre className="whitespace-pre-wrap break-words border-t border-slate-200 px-2.5 py-2 font-mono text-xs text-slate-800">
+                  <pre className="whitespace-pre-wrap wrap-anywhere border-t border-slate-200 px-2.5 py-2 font-mono text-xs text-slate-800">
                     {entry.message}
                   </pre>
                 </details>

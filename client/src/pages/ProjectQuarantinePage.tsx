@@ -110,7 +110,7 @@ export function ProjectQuarantinePage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <Link
                         to={testUrl}
-                        className="break-words rounded font-mono font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
+                        className="wrap-anywhere rounded font-mono font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
                       >
                         {item.name}
                       </Link>
@@ -124,10 +124,10 @@ export function ProjectQuarantinePage() {
                         </span>
                       )}
                     </div>
-                    <p className="break-words text-slate-500">
+                    <p className="wrap-anywhere text-slate-500">
                       {formatSuite(item.suite)}
                     </p>
-                    <p className="break-words text-slate-800">{item.reason}</p>
+                    <p className="wrap-anywhere text-slate-800">{item.reason}</p>
                   </div>
 
                   {item.releasedAt ? null : (
@@ -145,7 +145,9 @@ export function ProjectQuarantinePage() {
                     <dt className="inline font-medium text-slate-500">
                       Owner:{' '}
                     </dt>
-                    <dd className="inline text-slate-800">{item.owner}</dd>
+                    <dd className="inline wrap-anywhere text-slate-800">
+                      {item.owner}
+                    </dd>
                   </div>
                   <div>
                     <dt className="inline font-medium text-slate-500">

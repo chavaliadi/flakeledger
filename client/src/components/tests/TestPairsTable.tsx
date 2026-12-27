@@ -44,25 +44,25 @@ export function TestPairsTable({ pairs }: TestPairsTableProps) {
 
       {/* Desktop table */}
       <div className="hidden overflow-hidden rounded-md border border-slate-200 bg-white md:block">
-        <table className="w-full border-collapse text-left text-sm">
+        <table className="w-full table-fixed border-collapse text-left text-sm">
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-600">
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-24 px-4 py-2.5">
                 Commit
               </th>
               <th scope="col" className="px-4 py-2.5">
                 Environment
               </th>
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-20 px-4 py-2.5">
                 Passed
               </th>
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-20 px-4 py-2.5">
                 Failed
               </th>
-              <th scope="col" className="px-4 py-2.5">
+              <th scope="col" className="w-20 px-4 py-2.5">
                 Skipped
               </th>
-              <th scope="col" className="px-4 py-2.5 text-right">
+              <th scope="col" className="w-40 px-4 py-2.5 text-right">
                 Result
               </th>
             </tr>
@@ -71,11 +71,11 @@ export function TestPairsTable({ pairs }: TestPairsTableProps) {
             {ordered.map((pair) => {
               const outcome = pairOutcomeLabel(pair)
               return (
-                <tr key={`${pair.commitSha}-${pair.environment}`}>
+                <tr key={`${pair.commitSha}-${pair.environment}`} className="align-top">
                   <td className="px-4 py-2.5">
                     <ShortCommit commitSha={pair.commitSha} />
                   </td>
-                  <td className="px-4 py-2.5 font-mono text-xs text-slate-700">
+                  <td className="wrap-anywhere px-4 py-2.5 font-mono text-xs text-slate-700">
                     {pair.environment}
                   </td>
                   <td className="px-4 py-2.5 tabular-nums text-xs font-medium text-teal-800">
@@ -89,7 +89,7 @@ export function TestPairsTable({ pairs }: TestPairsTableProps) {
                   </td>
                   <td className="px-4 py-2.5 text-right">
                     <span
-                      className={`inline-flex rounded border px-2 py-0.5 text-xs font-medium ${outcome.className}`}
+                      className={`inline-flex whitespace-nowrap rounded border px-2 py-0.5 text-xs font-medium ${outcome.className}`}
                     >
                       {outcome.label}
                     </span>
@@ -111,14 +111,14 @@ export function TestPairsTable({ pairs }: TestPairsTableProps) {
               className="space-y-1.5 px-4 py-3 text-xs"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
                   <ShortCommit commitSha={pair.commitSha} />
-                  <code className="font-mono text-slate-700">
+                  <code className="min-w-0 wrap-anywhere font-mono text-slate-700">
                     {pair.environment}
                   </code>
                 </div>
                 <span
-                  className={`inline-flex rounded border px-2 py-0.5 font-medium ${outcome.className}`}
+                  className={`inline-flex shrink-0 rounded border px-2 py-0.5 font-medium ${outcome.className}`}
                 >
                   {outcome.label}
                 </span>

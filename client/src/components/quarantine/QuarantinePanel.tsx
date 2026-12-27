@@ -110,19 +110,21 @@ export function QuarantinePanel({
       {quarantine ? (
         <div className="space-y-3 rounded border border-slate-200 bg-slate-50 p-3 text-sm">
           <dl className="grid gap-2 text-xs sm:grid-cols-3">
-            <div>
+            <div className="min-w-0">
               <dt className="font-medium text-slate-500">Owner</dt>
-              <dd className="mt-0.5 text-slate-900">{quarantine.owner}</dd>
+              <dd className="mt-0.5 wrap-anywhere text-slate-900">
+                {quarantine.owner}
+              </dd>
             </div>
-            <div>
+            <div className="min-w-0">
               <dt className="font-medium text-slate-500">Since</dt>
               <dd className="mt-0.5 text-slate-900">
                 <RelativeTime isoDate={quarantine.createdAt} />
               </dd>
             </div>
-            <div className="sm:col-span-3">
+            <div className="min-w-0 sm:col-span-3">
               <dt className="font-medium text-slate-500">Reason</dt>
-              <dd className="mt-0.5 break-words text-slate-900">
+              <dd className="mt-0.5 wrap-anywhere text-slate-900">
                 {quarantine.reason}
               </dd>
             </div>

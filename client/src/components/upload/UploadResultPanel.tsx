@@ -29,11 +29,11 @@ function FailureList({
           <li key={item.testId} className="px-3 py-2">
             <Link
               to={`/projects/${encodeURIComponent(projectId)}/tests/${encodeURIComponent(item.testId)}`}
-              className="break-words rounded font-mono font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
+              className="wrap-anywhere rounded font-mono font-medium text-slate-900 hover:text-accent hover:underline hover:underline-offset-4"
             >
               {item.name}
             </Link>
-            <p className="break-words text-slate-500">
+            <p className="wrap-anywhere text-slate-500">
               {formatSuite(item.suite)}
             </p>
           </li>
@@ -60,7 +60,7 @@ export function UploadResultPanel({
       className="space-y-3 rounded-md border border-teal-300 bg-teal-50 p-4"
     >
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-teal-900">
+        <p className="wrap-anywhere text-sm font-semibold text-teal-900">
           {duplicate
             ? `Run ${run.externalId} was already uploaded`
             : `Uploaded run ${run.externalId}`}

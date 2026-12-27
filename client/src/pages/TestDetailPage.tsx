@@ -149,10 +149,10 @@ export function TestDetailPage() {
                 </span>
               ) : null}
             </div>
-            <h2 className="break-words font-mono text-base font-semibold text-slate-900">
+            <h2 className="wrap-anywhere font-mono text-base font-semibold text-slate-900">
               {test.name}
             </h2>
-            <p className="break-words text-xs text-slate-500">
+            <p className="wrap-anywhere text-xs text-slate-500">
               {formatSuite(test.suite)}
             </p>
             <p className="text-sm text-slate-700">

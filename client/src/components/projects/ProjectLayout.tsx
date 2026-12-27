@@ -102,7 +102,7 @@ export function ProjectLayout() {
           Projects
         </Link>
 
-        <h1 className="break-words text-xl font-semibold tracking-tight text-slate-900">
+        <h1 className="wrap-anywhere text-xl font-semibold tracking-tight text-slate-900">
           {project.name}
         </h1>
 

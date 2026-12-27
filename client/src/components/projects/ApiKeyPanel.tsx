@@ -31,8 +31,8 @@ export function ApiKeyPanel({ revealedKey, onDismiss }: ApiKeyPanelProps) {
       className="space-y-2.5 rounded-md border border-teal-300 bg-teal-50 p-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="space-y-0.5">
-          <p className="text-sm font-semibold text-teal-900">
+        <div className="min-w-0 space-y-0.5">
+          <p className="wrap-anywhere text-sm font-semibold text-teal-900">
             API key {revealedKey.action} for {revealedKey.projectName}
           </p>
           <p className="text-xs text-teal-900">
