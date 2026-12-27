@@ -28,6 +28,7 @@ const xmlParser = new XMLParser({
   parseAttributeValue: false,
   parseTagValue: false,
   trimValues: true,
+  htmlEntities: true,
 });
 
 function isRecord(value: unknown): value is XmlNode {

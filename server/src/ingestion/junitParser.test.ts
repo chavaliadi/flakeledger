@@ -177,6 +177,36 @@ describe("parseJUnitXml", () => {
     ]);
   });
 
+  it("decodes numeric XML character references without double decoding", () => {
+    const xml = `
+      <testsuite name="entities">
+        <testcase name="it&#39;s">
+          <failure message="a&#10;b" />
+        </testcase>
+        <testcase name="escaped">
+          <failure message="a&amp;#39;b" />
+        </testcase>
+      </testsuite>
+    `;
+
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "entities",
+        name: "it's",
+        status: "failed",
+        durationMs: 0,
+        message: "a\nb",
+      },
+      {
+        suite: "entities",
+        name: "escaped",
+        status: "failed",
+        durationMs: 0,
+        message: "a&#39;b",
+      },
+    ]);
+  });
+
   it("treats an empty failure tag as failed with null message", () => {
     const xml = `
       <testsuite name="empty-failure">
