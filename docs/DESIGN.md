@@ -67,3 +67,7 @@ The unique index on runs makes re-uploading the same CI run safe.
 - Uploads may include projectId. When sent, it must match the API key's
   project or the server rejects it with 403 without revealing which project
   the key belongs to.
+- Maven Surefire retry tags (`flakyFailure`, `flakyError`, `rerunFailure`,
+  `rerunError`) each record an extra failed attempt before the final result.
+- Testcases with `status="notrun"` or `status="disabled"` and no failure/error
+  child are recorded as skipped.
