@@ -133,6 +133,22 @@ describe("parseJUnitXml", () => {
     ]);
   });
 
+  it("parses durations with valid thousands separators only", () => {
+    const xml = `
+      <testsuite name="timing-commas">
+        <testcase name="thousands" time="1,234.567" />
+        <testcase name="decimal comma" time="1,25" />
+        <testcase name="bad grouping" time="12,34,567" />
+        <testcase name="leading dot" time=".5" />
+        <testcase name="scientific" time="1e2" />
+      </testsuite>
+    `;
+
+    expect(parseJUnitXml(xml).map((result) => result.durationMs)).toEqual([
+      1234567, 0, 0, 500, 100000,
+    ]);
+  });
+
   it("prefers message attribute, falls back to tag text, and uses null otherwise", () => {
     const xml = `
       <testsuite name="messages">

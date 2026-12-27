@@ -49,12 +49,17 @@ function nonEmptyString(value: unknown): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
+const THOUSANDS_DURATION = /^\d{1,3}(,\d{3})+(\.\d+)?$/;
+
 function parseDurationMs(rawTime: unknown): number {
   const timeText = nonEmptyString(rawTime);
   if (timeText === null) {
     return 0;
   }
-  const seconds = Number(timeText);
+  const normalized = THOUSANDS_DURATION.test(timeText)
+    ? timeText.replaceAll(",", "")
+    : timeText;
+  const seconds = Number(normalized);
   if (!Number.isFinite(seconds) || seconds < 0) {
     return 0;
   }
