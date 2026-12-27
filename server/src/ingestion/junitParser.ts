@@ -111,7 +111,12 @@ function extractOutcome(testCase: XmlNode): {
   } else if ("skipped" in testCase && testCase.skipped !== undefined) {
     outcomes.push({ status: "skipped", message: extractNodeMessage(testCase.skipped) });
   } else {
-    outcomes.push({ status: "passed", message: null });
+    const rawStatus = nonEmptyString(testCase["@_status"])?.toLowerCase();
+    if (rawStatus === "notrun" || rawStatus === "disabled") {
+      outcomes.push({ status: "skipped", message: null });
+    } else {
+      outcomes.push({ status: "passed", message: null });
+    }
   }
 
   return outcomes;

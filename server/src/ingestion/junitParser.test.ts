@@ -298,6 +298,42 @@ describe("parseJUnitXml", () => {
     ]);
   });
 
+  it("treats notrun and disabled status attributes as skipped unless a failure child is present", () => {
+    const xml = `
+      <testsuite name="gtest">
+        <testcase name="not run test" status="notrun" />
+        <testcase name="disabled test" status="disabled" />
+        <testcase name="failed anyway" status="notrun">
+          <failure message="boom" />
+        </testcase>
+      </testsuite>
+    `;
+
+    expect(parseJUnitXml(xml)).toEqual([
+      {
+        suite: "gtest",
+        name: "not run test",
+        status: "skipped",
+        durationMs: 0,
+        message: null,
+      },
+      {
+        suite: "gtest",
+        name: "disabled test",
+        status: "skipped",
+        durationMs: 0,
+        message: null,
+      },
+      {
+        suite: "gtest",
+        name: "failed anyway",
+        status: "failed",
+        durationMs: 0,
+        message: "boom",
+      },
+    ]);
+  });
+
   it("throws JUnitParseError for invalid XML", () => {
     expect(() => parseJUnitXml("")).toThrow(JUnitParseError);
     expect(() => parseJUnitXml("<testsuite><testcase name='a'>")).toThrow(
