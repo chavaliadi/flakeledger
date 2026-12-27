@@ -164,13 +164,45 @@ function collectFromSuite(
   }
 }
 
+// Only inspect the XML prolog before the root element so <!DOCTYPE text inside
+// CDATA or comments is allowed while real DTD declarations stay rejected.
+function hasPrologDoctype(xml: string): boolean {
+  let i = xml.startsWith("\uFEFF") ? 1 : 0;
+  while (i < xml.length) {
+    while (i < xml.length) {
+      const ch = xml[i];
+      if (ch === undefined || !/\s/.test(ch)) {
+        break;
+      }
+      i += 1;
+    }
+    if (xml.startsWith("<?", i)) {
+      const end = xml.indexOf("?>", i + 2);
+      if (end === -1) {
+        return false;
+      }
+      i = end + 2;
+      continue;
+    }
+    if (xml.startsWith("<!--", i)) {
+      const end = xml.indexOf("-->", i + 4);
+      if (end === -1) {
+        return false;
+      }
+      i = end + 3;
+      continue;
+    }
+    return /^<!doctype\b/i.test(xml.slice(i, i + 10));
+  }
+  return false;
+}
+
 function parseXmlDocument(xml: string): XmlNode {
   if (xml.trim().length === 0) {
     throw new JUnitParseError("Invalid XML: document is empty");
   }
 
-  // Reject DOCTYPE declarations upfront to block DTD/entity expansion payloads.
-  if (/<!doctype\b/i.test(xml)) {
+  if (hasPrologDoctype(xml)) {
     throw new JUnitParseError("DOCTYPE declarations are not allowed");
   }
 

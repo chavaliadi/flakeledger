@@ -289,6 +289,47 @@ describe("parseJUnitXml", () => {
     ).toThrow(JUnitParseError);
   });
 
+  it("allows DOCTYPE text inside CDATA failure messages and XML comments while rejecting prolog DOCTYPE", () => {
+    const cdataXml = `
+      <testsuite name="html-error">
+        <testcase name="api">
+          <failure><![CDATA[<!DOCTYPE html><html>502</html>]]></failure>
+        </testcase>
+      </testsuite>
+    `;
+    expect(parseJUnitXml(cdataXml)).toEqual([
+      {
+        suite: "html-error",
+        name: "api",
+        status: "failed",
+        durationMs: 0,
+        message: "<!DOCTYPE html><html>502</html>",
+      },
+    ]);
+
+    const commentXml = `<?xml version="1.0" encoding="UTF-8"?>
+      <!-- <!DOCTYPE html> -->
+      <testsuite name="commented">
+        <testcase name="ok" />
+      </testsuite>
+    `;
+    expect(parseJUnitXml(commentXml)).toEqual([
+      {
+        suite: "commented",
+        name: "ok",
+        status: "passed",
+        durationMs: 0,
+        message: null,
+      },
+    ]);
+
+    expect(() =>
+      parseJUnitXml(
+        `<?xml version="1.0"?><!-- comment --><!DOCTYPE testsuite><testsuite><testcase name="a" /></testsuite>`,
+      ),
+    ).toThrow("DOCTYPE declarations are not allowed");
+  });
+
   it("throws JUnitParseError for an unexpected root element", () => {
     expect(() => parseJUnitXml(`<report><item /></report>`)).toThrow(
       JUnitParseError,
