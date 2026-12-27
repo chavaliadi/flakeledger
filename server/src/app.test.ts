@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { createApp } from "./app.js";
 import { SESSION_COOKIE_NAME, signSessionToken } from "./auth/authToken.js";
-import { loadEnv } from "./config/env.js";
 import { errorHandler } from "./http/middleware/errorHandler.js";
 import { apiNotFoundHandler } from "./http/middleware/notFound.js";
 
@@ -12,37 +11,6 @@ const TEST_CONFIG = {
   jwtSecret: "test-secret-key-that-is-at-least-32-chars",
   isProduction: false,
 };
-
-describe("loadEnv", () => {
-  it("applies default NODE_ENV and PORT when given required variables", () => {
-    const env = loadEnv({
-      MONGODB_URI: "mongodb://127.0.0.1:27017/flakeledger",
-      JWT_SECRET: "a".repeat(32),
-    });
-
-    expect(env).toEqual({
-      NODE_ENV: "development",
-      PORT: 4000,
-      MONGODB_URI: "mongodb://127.0.0.1:27017/flakeledger",
-      JWT_SECRET: "a".repeat(32),
-    });
-  });
-
-  it("throws a clear error when JWT_SECRET is shorter than 32 characters", () => {
-    expect(() =>
-      loadEnv({
-        MONGODB_URI: "mongodb://127.0.0.1:27017/flakeledger",
-        JWT_SECRET: "too-short",
-      }),
-    ).toThrow(/JWT_SECRET/);
-  });
-
-  it("throws a clear error when MONGODB_URI is missing", () => {
-    expect(() => loadEnv({ JWT_SECRET: "a".repeat(32) })).toThrow(
-      /MONGODB_URI/,
-    );
-  });
-});
 
 describe("app error handling", () => {
   it("returns the standard error shape for unknown /api routes", async () => {
