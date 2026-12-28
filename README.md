@@ -156,55 +156,89 @@ npm --prefix client run lint
 
 ## Screenshots
 
-Save screenshots of the demo project (`Demo shop`) to `docs/screenshots/`:
-
-- `docs/screenshots/01-login.png` — Login page (`/login`)
-- `docs/screenshots/02-projects.png` — Projects list (`/projects`)
-- `docs/screenshots/03-tests-list.png` — Flaky tests list with status summary and filters (`/projects/:projectId`)
-- `docs/screenshots/04-test-detail.png` — Test detail page with result timeline, pairs table, and history (`/projects/:projectId/tests/:testId`)
-- `docs/screenshots/05-runs.png` — CI runs list (`/projects/:projectId/runs`)
-- `docs/screenshots/06-quarantine.png` — Quarantine management page (`/projects/:projectId/quarantine`)
-- `docs/screenshots/07-upload.png` — JUnit report upload form and CI `curl` snippet (`/projects/:projectId/upload`)
+No screenshots are committed in `docs/screenshots/` yet.
 
 ## Code0 experience
 
-<!-- CODE0_SUMMARY -->
+I used the Code0 VS Code extension (v2.3.9, OpenRouter free model) for three
+activities: reviewing the JUnit parser, planning and starting the parser fixes,
+and finding a session bug. It was strong at reading code, explaining root causes
+and following guardrails: changes needed a plan I approved, it ran a failing test
+before fixing, and it worked on a separate branch. I verified every result
+myself, because it also made mistakes: a backwards reading of Maven retry tags,
+a deleted validation check, and a summary that contradicted the code. The free
+tier (50 requests a day) ran out halfway through Activity 2, so Antigravity
+finished that work. Each commit says which tool did what.
 
 ### Activity 1: Parser review (Test Writer)
 
-<!-- A1 -->
-
 #### Goal
+Find real-world JUnit reports the parser would handle wrongly.
 
 #### How Code0 helped
+The Test Writer (Planned mode, read-only) reviewed
+junitParser.ts and the tests against docs/DESIGN.md in about 10 minutes. It found
+that an <error> placed directly on a <testsuite> is ignored, that prefixed roots
+like <junit:testsuite> are rejected, and 9 missing test cases. It also confirmed
+that the code matches every rule in the design doc.
 
 #### What I verified myself
+I ran real XML through parseJUnitXml. Code0 had missed 4
+bugs: a <!DOCTYPE> inside a failure message rejected the whole report, &#39; was
+not decoded, Maven <flakyFailure> attempts were recorded as passes, and
+status="notrun" was saved as passed.
 
 #### Outcome
+The 2 Code0 findings are documented as known limitations; the 4 bugs I
+found plus its 9 test gaps became the plan for Activity 2.
 
 ### Activity 2: Planned parser fixes
 
-<!-- A2 -->
-
 #### Goal
+Fix the parser bugs with tests written first.
 
 #### How Code0 helped
+In Planned mode it turned the findings into a 6-task plan
+whose task titles became the commit messages, worked on branch
+code0/junitparser-fix-plan, wrote the Maven retry test, ran it to watch it fail,
+and designed the fix (extractOutcome returns one outcome per attempt).
 
 #### What I verified myself
+Before approving, I corrected its plan in 3 places:
+<flakyFailure> means the test failed and then passed, not a final failure; its
+"strip every comma" rule turned "1,25" into 125 s; and decoding the text after
+parsing would double-decode &amp;#39;. Halfway through an edit it deleted the
+isRecord guard in parseTestCase, which broke typecheck; I had it restored. After
+merging I ran 13 extra XML cases (retries, a DOCTYPE in CDATA or comments or
+after a BOM, entities, notrun, durations) against the final parser.
 
 #### Outcome
+The free quota ran out (53/50 requests) mid-task; 19 requests had gone
+on plan-submission schema errors. Antigravity finished the work on the same
+branch. 7 commits were merged and the server suite went from 79 to 93 tests.
+Later, a new prompt sent in the same chat resumed the old approved plan instead,
+added a duplicate test and wrongly reported two fixed bugs as unfixed; I
+discarded that change.
 
 ### Activity 3: Session bug (Bug Hunter)
 
-<!-- A3 -->
-
 #### Goal
+Find why a user lost their page and typed input after leaving the tab.
 
 #### How Code0 helped
+The Bug Hunter (Normal mode) traced it in about 8 minutes:
+the session query has staleTime 60s and retry false, so a background refetch
+on window focus fails while the server is down, setting sessionError even though
+React Query still holds the loaded user; ProtectedRoute checked sessionError
+before user and unmounted the page. It moved the user check first (one file).
 
 #### What I verified myself
+I checked the explanation against AuthProvider.tsx and
+React Query's behaviour (data is kept when a refetch fails), confirmed a real
+401 still logs out via setUnauthorizedHandler, and ran client build and lint.
 
 #### Outcome
+Committed as "fix: keep the page when a background session check fails".
 
 ## Testing and debugging
 
@@ -223,10 +257,11 @@ The server suite has **93 tests across 10 test files** (all passing via `npm --p
 
 Integration tests run against a single-node `MongoMemoryReplSet` (`server/src/test/mongoTestEnv.ts`) with no `.env` file required.
 
-### Bugs found during my own testing
+### Bugs found and fixed
 
 From `git log` (`fix:` commits):
 
+- `ffd7026` — `fix: keep the page when a background session check fails`
 - `d893ad0` — `fix: treat notrun tests as skipped`
 - `def3a06` — `fix: decode numeric character references`
 - `01280ce` — `fix: allow DOCTYPE text inside failure messages`
