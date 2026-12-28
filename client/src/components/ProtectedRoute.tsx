@@ -14,6 +14,10 @@ export function ProtectedRoute() {
     )
   }
 
+  if (user) {
+    return <Outlet />
+  }
+
   if (sessionError) {
     return (
       <ErrorState
@@ -25,10 +29,6 @@ export function ProtectedRoute() {
     )
   }
 
-  if (!user) {
-    const from = `${location.pathname}${location.search}${location.hash}`
-    return <Navigate to="/login" replace state={{ from }} />
-  }
-
-  return <Outlet />
+  const from = `${location.pathname}${location.search}${location.hash}`
+  return <Navigate to="/login" replace state={{ from }} />
 }
