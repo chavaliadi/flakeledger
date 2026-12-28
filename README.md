@@ -1,23 +1,29 @@
 # FlakeLedger
 
-Flaky tests pass and fail on the same code, which wastes CI time, erodes trust in the test suite, and hides real regressions. FlakeLedger ingests JUnit XML reports uploaded from CI pipelines and flags tests that both pass and fail on the same commit and environment.
+A flaky test passes on one run and fails on the next, with no code change in between. They waste CI time and teach people to ignore red builds. FlakeLedger collects JUnit XML reports from CI and points out which tests are actually flaky. A test counts as flaky only if it both passed and failed on the same commit in the same environment.
+
+I built it as a MERN app for the Frigga Cloud Labs SDE intern assessment.
 
 ## Features
 
-- **Authentication:** Account registration, login, logout, and session check (`POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`) using a signed JWT in an `httpOnly`, `SameSite=Lax` cookie (`Secure` in production, 7-day expiry).
-- **Projects and API keys:** Create and list owned projects (`GET /api/projects`, `POST /api/projects`, `GET /api/projects/:projectId`), and rotate project API keys (`POST /api/projects/:projectId/rotate-key`). Keys use `flk_` plus 32 random base64url bytes, are stored as SHA-256 hashes, and are shown once on create or rotate.
-- **JUnit XML upload (API and UI):** Upload reports via `POST /api/ingest` with `Authorization: Bearer flk_...` or from the browser at `/projects/:projectId/upload` (which also displays a copyable `curl` command). Supports `<testsuites>` and `<testsuite>` roots, nested suites, direct `<testcase>` children, missing suite/`classname`, Maven Surefire retry tags (`<flakyFailure>`, `<flakyError>`, `<rerunFailure>`, `<rerunError>`), `status="notrun"`/`"disabled"`, numeric character references, thousands-separated durations, and idempotent re-uploads by `externalId`.
-- **Flaky test detection:** Calculates flake status on read over a `7`, `30` (default), or `90` day window across `confirmed`, `suspected`, `consistent`, and `insufficient-data`.
-- **Test list and filters:** Status summary cards that toggle filters, case-insensitive plain-text search (up to 100 characters, debounced in the UI), sorting by status, score, recency, and `testId`, and 25-item pagination synced to the URL query string (`/projects/:projectId`).
-- **Test detail and result timeline:** Plain-language reason summary, keyboard-navigable result timeline using both shape and color (latest 100 results), commit and environment pairs table (conflicts first), and expandable plain-text failure messages (`/projects/:projectId/tests/:testId`).
-- **CI runs list:** Paginated list of uploaded runs (25 per page, newest first) showing run ID, short commit SHA, environment, passed/failed/skipped totals, and timestamp (`/projects/:projectId/runs`).
-- **Quarantine management:** Quarantine and release tests from either the test detail page or `/projects/:projectId/quarantine` with `active` and `all` filters. Releasing sets `releasedAt` to preserve history. Quarantined failures are separated from blocking failures in `POST /api/ingest` responses.
+- **Accounts and projects.** Sign up, log in, and create a project. Each project gets an API key for CI. The key is shown once and only its hash is stored.
+- **Upload reports.** CI sends a JUnit XML file to `POST /api/ingest` with the API key. You can also upload from the browser, and the upload page shows a ready-to-copy `curl` command. Uploading the same run twice does nothing the second time.
+- **Flaky test detection.** Each test is marked *confirmed*, *suspected*, *consistent* or *not enough data*, over the last 7, 30 or 90 days. The status is worked out when you open the page, so it always matches the window you picked.
+- **Test list.** Search, filter by status, sort, and page through tests.
+- **Test detail.** A timeline of recent results, every commit and environment pair with conflicts first, and the failure messages.
+- **CI runs.** Every uploaded run with its commit, environment and pass/fail/skip counts.
+- **Quarantine.** Mark a known flaky test as quarantined, with an owner and a reason. It keeps running and being tracked, but its failures are reported separately from the ones that should block a merge.
+- **Real-world JUnit files.** Handles nested suites, Maven Surefire retry tags, `notrun`/`disabled` tests and other edge cases (see Known limitations for what it doesn't handle).
 
 ## Tech stack
 
-- **Frontend (`client/`):** React `^19.3.1`, TypeScript `~7.1.2`, Vite `^8.4.5`, React Router `^8.5.5`, TanStack React Query `^5.108.10`, Tailwind CSS `^4.3.5` (`@tailwindcss/vite`), oxlint `^1.98.0`.
-- **Backend (`server/`):** Node.js `>=22.12`, Express `^5.3.0`, TypeScript `^7.1.2`, Mongoose `^9.13.6`, MongoDB (replica set for transactions), Zod `^4.6.7`, `fast-xml-parser` `^5.12.2`, `bcryptjs` `^3.0.3`, `jsonwebtoken` `^9.0.3`, `cookie-parser` `^1.4.7`.
-- **Testing and local database:** Vitest `^5.1.2`, Supertest `^7.3.2`, `mongodb-memory-server` `^12.1.0`, `tsx` `^4.23.16`.
+- **Frontend:** React 19, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS
+- **Backend:** Node.js 22+, Express 5, TypeScript, Mongoose, Zod for validation, fast-xml-parser
+- **Database:** MongoDB (run as a replica set, because an upload is saved in one transaction)
+- **Auth:** bcrypt password hashing and a JWT stored in an httpOnly cookie
+- **Testing:** Vitest, Supertest, mongodb-memory-server (no real database needed to run the tests)
+
+Exact versions are in `server/package.json` and `client/package.json`.
 
 ## Architecture
 
