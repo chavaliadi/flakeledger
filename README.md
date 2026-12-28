@@ -156,7 +156,19 @@ npm --prefix client run lint
 
 ## Screenshots
 
-No screenshots are committed in `docs/screenshots/` yet.
+![Home](docs/screenshots/01-home.png)
+
+![Projects](docs/screenshots/02-projects.png)
+
+![Tests list](docs/screenshots/03-tests-list.png)
+
+![Test detail with timeline](docs/screenshots/04-test-detail.png)
+
+![CI runs](docs/screenshots/05-runs.png)
+
+![Quarantine](docs/screenshots/06-quarantine.png)
+
+![Upload](docs/screenshots/07-upload.png)
 
 ## Code0 experience
 
@@ -177,16 +189,16 @@ Find real-world JUnit reports the parser would handle wrongly.
 
 #### How Code0 helped
 The Test Writer (Planned mode, read-only) reviewed
-junitParser.ts and the tests against docs/DESIGN.md in about 10 minutes. It found
-that an <error> placed directly on a <testsuite> is ignored, that prefixed roots
-like <junit:testsuite> are rejected, and 9 missing test cases. It also confirmed
+`junitParser.ts` and the tests against `docs/DESIGN.md` in about 10 minutes. It found
+that an `<error>` placed directly on a `<testsuite>` is ignored, that prefixed roots
+like `<junit:testsuite>` are rejected, and 9 missing test cases. It also confirmed
 that the code matches every rule in the design doc.
 
 #### What I verified myself
-I ran real XML through parseJUnitXml. Code0 had missed 4
-bugs: a <!DOCTYPE> inside a failure message rejected the whole report, &#39; was
-not decoded, Maven <flakyFailure> attempts were recorded as passes, and
-status="notrun" was saved as passed.
+I ran real XML through `parseJUnitXml`. Code0 had missed 4
+bugs: a `<!DOCTYPE>` inside a failure message rejected the whole report, `&#39;` was
+not decoded, Maven `<flakyFailure>` attempts were recorded as passes, and
+`status="notrun"` was saved as passed.
 
 #### Outcome
 The 2 Code0 findings are documented as known limitations; the 4 bugs I
@@ -200,15 +212,15 @@ Fix the parser bugs with tests written first.
 #### How Code0 helped
 In Planned mode it turned the findings into a 6-task plan
 whose task titles became the commit messages, worked on branch
-code0/junitparser-fix-plan, wrote the Maven retry test, ran it to watch it fail,
-and designed the fix (extractOutcome returns one outcome per attempt).
+`code0/junitparser-fix-plan`, wrote the Maven retry test, ran it to watch it fail,
+and designed the fix (`extractOutcome` returns one outcome per attempt).
 
 #### What I verified myself
 Before approving, I corrected its plan in 3 places:
-<flakyFailure> means the test failed and then passed, not a final failure; its
+`<flakyFailure>` means the test failed and then passed, not a final failure; its
 "strip every comma" rule turned "1,25" into 125 s; and decoding the text after
-parsing would double-decode &amp;#39;. Halfway through an edit it deleted the
-isRecord guard in parseTestCase, which broke typecheck; I had it restored. After
+parsing would double-decode `&amp;#39;`. Halfway through an edit it deleted the
+`isRecord` guard in `parseTestCase`, which broke typecheck; I had it restored. After
 merging I ran 13 extra XML cases (retries, a DOCTYPE in CDATA or comments or
 after a BOM, entities, notrun, durations) against the final parser.
 
@@ -227,15 +239,15 @@ Find why a user lost their page and typed input after leaving the tab.
 
 #### How Code0 helped
 The Bug Hunter (Normal mode) traced it in about 8 minutes:
-the session query has staleTime 60s and retry false, so a background refetch
-on window focus fails while the server is down, setting sessionError even though
-React Query still holds the loaded user; ProtectedRoute checked sessionError
+the session query has `staleTime` 60s and `retry false`, so a background refetch
+on window focus fails while the server is down, setting `sessionError` even though
+React Query still holds the loaded user; `ProtectedRoute` checked `sessionError`
 before user and unmounted the page. It moved the user check first (one file).
 
 #### What I verified myself
-I checked the explanation against AuthProvider.tsx and
+I checked the explanation against `AuthProvider.tsx` and
 React Query's behaviour (data is kept when a refetch fails), confirmed a real
-401 still logs out via setUnauthorizedHandler, and ran client build and lint.
+401 still logs out via `setUnauthorizedHandler`, and ran client build and lint.
 
 #### Outcome
 Committed as "fix: keep the page when a background session check fails".
