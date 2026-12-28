@@ -23,10 +23,12 @@ Flaky tests pass and fail on the same code, which wastes CI time, erodes trust i
 
 ```mermaid
 flowchart LR
-  CI["CI pipeline"] -->|"POST /api/ingest (Bearer flk_...)"| API["Express API (:4000)"]
-  Client["React client (:5173)"] -->|"/api proxy"| API
-  API --> DB["MongoDB replica set (:27027)"]
+  CI[CI pipeline] -->|uploads JUnit XML| API[Express API]
+  Client[React client] -->|calls| API
+  API --> DB[(MongoDB)]
 ```
+
+CI → `POST /api/ingest` (Bearer API key) → Express API on :4000 → MongoDB replica set on :27027. React client on :5173 calls the API through the Vite `/api` proxy.
 
 ### Folder map
 
